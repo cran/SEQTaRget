@@ -1,7 +1,7 @@
-d799648b9e21efb81c3f6b9f5999f238 *DESCRIPTION
+b0412e9c29ecc0081ffd43293acc3d5a *DESCRIPTION
 09e296528a90a502d767b147b7cddf45 *LICENSE
 4ba332155d708c863fc489e38293cbce *NAMESPACE
-df5baba32f98834f188abc233ad3b3dc *NEWS.md
+3b130dec13f92c1325113eb3c6529087 *NEWS.md
 b45cbcf83fd3926edad02c657db0ae88 *R/SEQestimate.R
 276304a1a289372ee8d214665885c391 *R/SEQexpand.R
 60c01b2a06c567bcdbbfe9d3c4e810c7 *R/SEQopts.R
@@ -11,10 +11,10 @@ fca4714ce52112679b8fa9bcad6b00c9 *R/class_definitions.R
 09f98d80337403b01cb7b83f0cacbc37 *R/class_setters.R
 3ab4229845064ad0d9a76941ac658ee3 *R/data.R
 0db9834f0fca259dc1da3192be0f3792 *R/globals.R
-56687c866812f2afcfbb7c040ea4ada4 *R/internal_analysis.R
+1f0533bee35f690e9b76e28a65ae9ee7 *R/internal_analysis.R
 cb28aed84199783028712bb641f15b31 *R/internal_covariates.R
 750d0878843c5432d244c696c396040a *R/internal_fatglmHelpers.R
-4e07aaa02fe99ceee4fa7b96c43dd7d0 *R/internal_hazard.R
+5f27e7be809133a57b0e49604d0e0f02 *R/internal_hazard.R
 93cc82867c094019979a82930313f4b1 *R/internal_misc.R
 8de6488d0b40c76aa28cfd4eca1683a9 *R/internal_models.R
 ba4722cab2f5de22c397b85eeace1474 *R/internal_multinomial.R
@@ -31,10 +31,10 @@ bccc1e6bbfc61a8aa523e3d38f075e6a *inst/doc/ITT.R
 df98c87a99e0ad602141daf0a030bdec *inst/doc/ITT.html
 b4a3b9bb7df62b7a4a8249b708f65209 *inst/doc/SEQuential.R
 1b031784462ffac38d1966746b9be60a *inst/doc/SEQuential.Rmd
-95c080dbe9eff5bcb5bfada40bf63c39 *inst/doc/SEQuential.html
+c3f28bd578b505319b7b6381a697392f *inst/doc/SEQuential.html
 053b1251b217efee656482f62fe27d39 *inst/doc/censoring.R
 d6cec84204e72960f5b498a02513d98a *inst/doc/censoring.Rmd
-3f2eca182e1426c4c3260fef26c378db *inst/doc/censoring.html
+643a410606eb72ebfcbb477a02230ce9 *inst/doc/censoring.html
 19b00b2dc50b87d3ae9f8b0fd22c3eb2 *inst/doc/doseresponse.R
 af43d6c64944d14574ffe87659e77ed4 *inst/doc/doseresponse.Rmd
 8876cbe1b27b10a42f2e15ea033b5899 *inst/doc/doseresponse.html
@@ -94,7 +94,7 @@ e4d992afda33c0337a49a945c9b98d99 *tests/testthat/test_denominators.R
 9410934c1372ed6aa56326c2b7456abc *tests/testthat/test_deviation.R
 68d1d041c95c3df9535a837ddf3445c2 *tests/testthat/test_errors.R
 563658de3ba3ae1b2b4888ae012d481d *tests/testthat/test_estimate.R
-3c697463b940c2294160cbd2dc5a92d0 *tests/testthat/test_hazard.R
+24245fe73d7ea3add6460c78f71cb8d9 *tests/testthat/test_hazard.R
 edf1cd5fc8a01a3b160f4b5b3082b78c *tests/testthat/test_methods.R
 fe565fd3c066b49f5e967c6cb09e8480 *tests/testthat/test_misc.R
 a007d6b810e4c99942cac570aaabf7a0 *tests/testthat/test_multinomial.R
