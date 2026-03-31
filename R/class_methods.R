@@ -1,9 +1,24 @@
+#' Print a coefficient table from a cleaned fastglm object
+#' @param model a fastglm object (may have row-level vectors stripped)
+#' @keywords internal
+.coef_table <- function(model) {
+  if (is.null(model) || !is.list(model)) return(invisible(NULL))
+  coefs <- model$coefficients
+  if (is.null(coefs)) return(invisible(NULL))
+  se <- model$se
+  if (!is.null(se) && length(se) == length(coefs)) {
+    data.frame(Estimate = coefs, `Std. Error` = se, check.names = FALSE)
+  } else {
+    data.frame(Estimate = coefs)
+  }
+}
+
 #' Show method for S4 object - SEQoutput.
-#' 
+#'
 #' @param object A SEQoutput object - usually generated from [SEQuential()]
 #' @importFrom knitr kable
 #' @importMethodsFrom methods show
-#' 
+#'
 #' @returns No return value, sends information about SEQoutput to the console
 #' @exportMethod show
 setMethod("show", "SEQoutput", function(object) {
@@ -37,7 +52,7 @@ setMethod("show", "SEQoutput", function(object) {
     cat("Coefficients and Weighting:\n")
     for (i in seq_along(outcome_model)) {
       if (!is.na(params@subgroup)) cat("For subgroup: ", names(outcome_model)[[i]], "\n")
-      print(summary(outcome_model[[i]]))
+      print(.coef_table(outcome_model[[i]]))
     }
     
     if (params@weighted) {
@@ -51,26 +66,26 @@ setMethod("show", "SEQoutput", function(object) {
           }
           if (length(weight_statistics$coef.numerator) > 1) {
             cat("Numerator ========================== \n")
-            if (!params@multinomial | 
-                (params@multinomial & !params@weight.preexpansion & 
+            if (!params@multinomial |
+                (params@multinomial & !params@weight.preexpansion &
                  (params@excused | params@deviation.excused))
-                ) print(summary(weight_statistics$coef.numerator[[i]])) else {
+                ) print(.coef_table(weight_statistics$coef.numerator[[i]])) else {
               nonbaseline <- params@treat.level[-1]
               for (j in seq_along(nonbaseline)) {
                 cat("Nested Model: Treatment =", nonbaseline[[j]], "=========\n")
-                print(summary(weight_statistics$coef.numerator[[i]]$models[[j]]))
+                print(.coef_table(weight_statistics$coef.numerator[[i]]$models[[j]]))
               }
             }
           }
             cat("Denominator ========================== \n")
-            if (!params@multinomial | 
-                (params@multinomial & !params@weight.preexpansion & 
+            if (!params@multinomial |
+                (params@multinomial & !params@weight.preexpansion &
                  (params@excused | params@deviation.excused))
-                ) print(summary(weight_statistics$coef.denominator[[i]])) else {
+                ) print(.coef_table(weight_statistics$coef.denominator[[i]])) else {
               nonbaseline <- params@treat.level[-1]
               for (j in seq_along(nonbaseline)) {
                 cat("Nested Model: Treatment =", nonbaseline[[j]], "=========\n")
-                print(summary(weight_statistics$coef.denominator[[i]]$models[[j]]))
+                print(.coef_table(weight_statistics$coef.denominator[[i]]$models[[j]]))
               }
             }
           }
@@ -88,16 +103,16 @@ setMethod("show", "SEQoutput", function(object) {
         
       if (params@LTFU) {
         cat("LTFU Numerator: \n")
-        print(summary(weight_statistics$ncense.coef))
+        print(.coef_table(weight_statistics$ncense.coef))
         cat("LTFU Denominator: ")
-        print(summary(weight_statistics$dcense.coef))
+        print(.coef_table(weight_statistics$dcense.coef))
       }
     }
     if (!is.na(params@compevent)) {
       cat("Competing Event Model ============================================ \n")
       for (i in seq_along(slot(object, "ce.model"))) {
         if (!is.na(params@subgroup)) cat("For subgroup: ", slot(object, "ce.model")[[i]], "\n")
-        print(summary(slot(object, "ce.model")[[i]][[1]])) 
+        print(.coef_table(slot(object, "ce.model")[[i]][[1]]))
       }
     }
     
@@ -154,7 +169,6 @@ setMethod("show", "SEQoutput", function(object) {
 numerator <- function(object) {
   if (!is(object, "SEQoutput")) stop("Object is not of class SEQoutput")
   if (!object@params@weighted) stop("SEQuential process was not weighted")
-  weight_statistics <- slot(object, "weight.statistics")
   return(list(numerator0 = lapply(object@weight.statistics, function(x) x[[1]]$n0.coef),
               numerator1 = lapply(object@weight.statistics, function(x) x[[1]]$n1.coef)))
 }
@@ -162,14 +176,13 @@ numerator <- function(object) {
 #' Retrieves Denominator Models from SEQuential object
 #' @param object object of class SEQoutput
 #'
-#' @returns List of both numerator models
+#' @returns List of both denominator models
 #' @importFrom methods is slot
 #'
 #' @export
 denominator <- function(object) {
   if (!is(object, "SEQoutput")) stop("Object is not of class SEQoutput")
   if (!object@params@weighted) stop("SEQuential process was not weighted")
-  weight_statistics <- slot(object, "weight.statistics")
   return(list(denominator0 = lapply(object@weight.statistics, function(x) x[[1]]$d0.coef),
               denominator1 = lapply(object@weight.statistics, function(x) x[[1]]$d1.coef)))
 }
@@ -206,7 +219,7 @@ covariates <- function(object) {
 #' Function to print Kaplan-Meier curves
 #'
 #' @param object SEQoutput object to plot
-#' @param plot.type character: type of plot to print
+#' @param plot.type character: type of plot to print; one of: `"survival"` (default), `"risk"`, `"inc"`
 #' @param plot.title character: defines the title of the plot
 #' @param plot.subtitle character: plot subtitle
 #' @param plot.labels length 2 character: plot labels
@@ -225,15 +238,17 @@ km_curve <- function(object, plot.type = "survival",
   if (!missing(plot.type)) slot(params, "plot.type") <- plot.type
   if (!missing(plot.colors)) slot(params, "plot.colors") <- plot.colors
   if (!missing(plot.title)) slot(params, "plot.title") <- plot.title
-  if (!missing(plot.title)) slot(params, "plot.subtitle") <- plot.subtitle
+  if (!missing(plot.subtitle)) slot(params, "plot.subtitle") <- plot.subtitle
   if (!missing(plot.labels)) slot(params, "plot.labels") <- plot.labels
   
-  out <- c()
   groups <- if(!is.na(object@params@subgroup)) names(object@survival.data) else 1L
+  out <- vector("list", length(groups))
+  if (length(groups) > 0) names(out) <- groups
   for (i in seq_along(object@survival.data)) {
     label <- groups[[i]]
     out[[label]] <- internal.plot(object@survival.data[[i]], params)
   }
+  if (is.na(object@params@subgroup)) return(out[[1]])
   return(out)
 }
 
@@ -242,10 +257,11 @@ km_curve <- function(object, plot.type = "survival",
 #' @param object SEQoutput object
 #'
 #' @importFrom methods is slot
-#' @returns List of dataframes of survival values
+#' @returns A data frame of survival values, or a named list of data frames when subgroups are specified
 #' @export
 km_data <- function(object) {
   if (!is(object, "SEQoutput")) stop("Object is not of class SEQoutput")
+  if (is.na(object@params@subgroup)) return(slot(object, "survival.data")[[1]])
   return(slot(object, "survival.data"))
 }
 
@@ -254,11 +270,12 @@ km_data <- function(object) {
 #' @param object SEQoutput object
 #' 
 #' @importFrom methods is slot
-#' @returns List of fastglm objects
+#' @returns A fastglm object, or a named list of fastglm objects when subgroups are specified
 #' @export
 compevent <- function(object) {
   if (!is(object, "SEQoutput")) stop("Object is not of class SEQoutput")
   if (is.na(object@params@compevent)) stop("No competing event was specified during SEQuential process")
+  if (is.na(object@params@subgroup)) return(slot(object, "ce.model")[[1]])
   return(slot(object, "ce.model"))
 }
 
@@ -271,6 +288,7 @@ compevent <- function(object) {
 risk_data <- function(object) {
   if (!is(object, "SEQoutput")) stop("Object is not of class SEQoutput")
   if (!object@params@km.curves) stop("Survival Data and Risks were not created through `km.curves = TRUE` in SEQuential process")
+  if (is.na(object@params@subgroup)) return(slot(object, "risk.data")[[1]])
   return(slot(object, "risk.data"))
 }
 
@@ -283,6 +301,7 @@ risk_data <- function(object) {
 risk_comparison <- function(object) {
   if (!is(object, "SEQoutput")) stop("Object is not of class SEQoutput")
   if (!object@params@km.curves) stop("Survival Data and Risks were not created through `km.curves = TRUE` in SEQuential process")
+  if (is.na(object@params@subgroup)) return(slot(object, "risk.comparison")[[1]])
   return(slot(object, "risk.comparison"))
 }
 
@@ -290,11 +309,12 @@ risk_comparison <- function(object) {
 #' 
 #' @param object SEQoutput object
 #' @importFrom methods is slot
-#' @returns List of hazard ratios
+#' @returns A named vector of hazard ratios, or a named list of vectors when subgroups are specified
 #' @export
 hazard_ratio <- function(object) {
   if (!is(object, "SEQoutput")) stop("Object is not of class SEQoutput")
   if (!object@params@hazard) stop("Hazard Ratios were not created through `hazard = TRUE` in SEQuential process")
+  if (is.na(object@params@subgroup)) return(slot(object, "hazard")[[1]])
   return(slot(object, "hazard"))
 }
 

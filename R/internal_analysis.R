@@ -8,7 +8,7 @@ init_formula_cache <- function(params) {
   # Detect simple formulas (no interactions, no I(), no poly(), no factors)
   is_simple_additive <- function(covs) {
     if (is.null(covs) || is.na(covs) || covs == "") return(FALSE)
-    !grepl(":|I\\(|poly\\(|factor\\(|as\\.factor|ns\\(|bs\\(|\\^", covs)
+    !grepl(":|\\*|I\\(|poly\\(|factor\\(|as\\.factor|ns\\(|bs\\(|\\^", covs)
   }
   
   # Helper to parse formula string and extract columns
@@ -52,12 +52,7 @@ init_formula_cache <- function(params) {
 #' @import data.table future doFuture doRNG future.apply
 #' @keywords internal
 internal.analysis <- function(params) {
-  result <- local({
-    on.exit({
-      rm(list = setdiff(ls(), "result"))
-    }, add = TRUE)
-
-    formula_cache <- init_formula_cache(params)
+  formula_cache <- init_formula_cache(params)
     
     trial <- trial.first <- NULL
     numerator <- denominator <- NULL
@@ -86,7 +81,8 @@ internal.analysis <- function(params) {
                                   ][, tmp := cumsum(ifelse(is.na(isExcused), 0, isExcused)), by = c(eval(params@id), "trial")
                                    ][tmp > 0, wt := 1, by = c(eval(params@id), "trial")
                                      ][, weight := cumprod(ifelse(is.na(wt), 1, wt)), by = c(eval(params@id), "trial")
-                                       ][, weight := weight[1], list(cumsum(!is.na(weight)))]
+                                       ][, weight := weight[1], list(cumsum(!is.na(weight)))
+                                         ][, c("wt", "tmp") := NULL]
           } else {
             # Static - pre-expansion
             params@time <- "period"
@@ -96,7 +92,7 @@ internal.analysis <- function(params) {
                           ][, wt := numerator / denominator
                             ][is.na(wt), wt := 1
                               ][, weight := cumprod(wt), by = c(eval(params@id), "trial")
-                                ][, trial.first := NULL]
+                                ][, c("wt", "trial.first") := NULL]
           }
         } else {
           if (params@excused | params@deviation.excused) {
@@ -112,7 +108,8 @@ internal.analysis <- function(params) {
                                     ][, tmp := cumsum(ifelse(is.na(isExcused), 0, isExcused)), by = c(eval(params@id), "trial")
                                       ][tmp > 0, wt := 1, by = c(eval(params@id), "trial")
                                         ][, weight := cumprod(ifelse(is.na(wt), 1, wt)), by = c(eval(params@id), "trial")
-                                          ][, weight := weight[1], list(cumsum(!is.na(weight)))]
+                                          ][, weight := weight[1], list(cumsum(!is.na(weight)))
+                                            ][, c("wt", "tmp") := NULL]
           } else {
             # Static - post-expansion
             params@time <- "period"
@@ -121,7 +118,8 @@ internal.analysis <- function(params) {
                         ][, wt := numerator / denominator
                           ][is.na(wt), wt := 1
                             ][followup == 0, wt := 1
-                              ][, weight := cumprod(wt), by = c(eval(params@id), "trial")]
+                              ][, weight := cumprod(wt), by = c(eval(params@id), "trial")
+                                ][, wt := NULL]
           }
         }
         if (params@LTFU) WDT[, weight := weight * cense1]
@@ -149,6 +147,7 @@ internal.analysis <- function(params) {
         }
         model <- internal.model(WDT, params)
       }
+      if (!params@data.return) WDT <- data.table()
       return(list(
         model = model,
         weighted_stats = if (params@weighted) stats else NA,
@@ -161,7 +160,7 @@ internal.analysis <- function(params) {
     full <- handler(params@DT, params@data, params)
     stopifnot(identical(nrow(params@DT), original_nrow))
     stopifnot(identical(names(params@DT), original_names))
-    
+
     if (params@bootstrap & params@verbose) cat("Bootstrapping with", params@bootstrap.sample * 100, "% of data", params@bootstrap.nboot, "times\n")
     UIDs <- unique(params@DT[[params@id]])
     lnID <- length(UIDs)
@@ -179,26 +178,32 @@ internal.analysis <- function(params) {
         boot_idx = seq_len(n_sample)
       )
     
-      # Integer ID: guaranteed unique if boot_idx < max_periods
-      # e.g., orig_id * 1e6 + boot_idx, or use a pre-computed multiplier
-      id_mult <- max(UIDs) + 1L
-      
-      # Single keyed join instead of n_sample separate filters
+      # Create unique IDs for each bootstrap copy of a subject.
+      # Numeric IDs: use arithmetic (orig_id * multiplier + boot_idx).
+      # Character IDs: use string concatenation (orig_id_b<boot_idx>).
+      if (is.numeric(UIDs)) {
+        id_mult <- as.numeric(max(UIDs)) + 1
+        make_id <- function(id_col, idx) as.numeric(id_col) * id_mult + idx
+      } else {
+        make_id <- function(id_col, idx) paste0(id_col, "_b", idx)
+      }
+
       RMDT <- DT[id_lookup, on = setNames("orig_id", params@id), allow.cartesian = TRUE
-                 ][, (params@id) := as.integer(get(params@id) * id_mult + boot_idx)
-                    ][, boot_idx := NULL]
-      
-      
+                 ][, (params@id) := make_id(get(params@id), boot_idx)
+                   ][, boot_idx := NULL]
+
       RMdata <- data[id_lookup, on = setNames("orig_id", params@id), allow.cartesian = TRUE
-                     ][, (params@id) := as.integer(get(params@id) * id_mult + boot_idx)
-                        ][, boot_idx := NULL]
+                     ][, (params@id) := make_id(get(params@id), boot_idx)
+                       ][, boot_idx := NULL]
       
       return(list(RMDT = RMDT, RMdata = RMdata))
     }
     
     bootstrap <- if (params@bootstrap) {
       if (params@parallel) {
+        old_threads <- getDTthreads()
         setDTthreads(1)
+        on.exit(setDTthreads(old_threads), add = TRUE)
         future_lapply(seq_len(params@bootstrap.nboot), function(x) {
           bs <- bootstrap_sample(params@DT, params@data, params, UIDs, lnID)
           out <- handler(bs$RMDT, bs$RMdata, params)
@@ -218,9 +223,10 @@ internal.analysis <- function(params) {
       list()
     }
 
-    result <- c(list(full), bootstrap)
+  n_boot <- length(bootstrap)
+  result <- vector("list", n_boot + 1)
+  result[[1]] <- full
+  if (n_boot > 0) result[-1] <- bootstrap
 
-    return(result)
-  })
   return(result)
 }

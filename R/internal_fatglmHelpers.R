@@ -161,32 +161,17 @@ prepare.data_cached <- function(weight, params, type, model, case, cache) {
 
 # Fast model matrix builder - avoids overhead for simple cases
 fast_model_matrix <- function(formula, data, cols, is_simple = FALSE) {
-  # Extract only needed columns as data.frame (model.matrix requires it)
-  # Using as.data.frame.list is faster than as.data.frame.data.table
-  subset_data <- setDF(data[, ..cols])
-  
-  # Fast path for simple additive numeric-only models
+  subset_data <- data[, ..cols]
+
+  # Fast path for simple additive numeric-only models: no setDF needed
   if (isTRUE(is_simple) && all(vapply(subset_data, is.numeric, logical(1)))) {
     X <- as.matrix(subset_data)
     X <- cbind(Intercept = 1, X)
     return(X)
   }
-  
-  # Standard path
-  X <- model.matrix(formula, data = setDF(subset_data), na.action = stats::na.pass)
-  return(X)
-}
 
-# Even faster: for purely additive numeric models
-fast_model_matrix_simple <- function(data, cols) {
-  
-  # Only use this if you KNOW the formula is purely additive
-  # with no factors, interactions, or transformations
-  X <- as.matrix(data[, ..cols])
-  
-  # Add intercept column
-  X <- cbind(Intercept = 1, X)
-  
+  # Standard path: setDF in-place on the temp subset, then model.matrix
+  X <- model.matrix(formula, data = setDF(subset_data), na.action = stats::na.pass)
   return(X)
 }
 
@@ -194,8 +179,21 @@ fast_model_matrix_simple <- function(data, cols) {
 #' @param model a fastglm model
 #' @keywords internal
 clean_fastglm <- function(model) {
-  model$x <- NULL
-  model$y <- NULL
-  model$model <- NULL
-  return(model)
+  strip <- function(m) {
+    m$x <- NULL
+    m$y <- NULL
+    m$model <- NULL
+    m$fitted.values <- NULL
+    m$residuals <- NULL
+    m$linear.predictors <- NULL
+    m$weights <- NULL
+    m$prior.weights <- NULL
+    m$qr <- NULL
+    m
+  }
+  if (!is.null(model$models)) {
+    model$models <- lapply(model$models, strip)
+    return(model)
+  }
+  strip(model)
 }

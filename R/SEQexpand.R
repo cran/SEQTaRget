@@ -6,12 +6,7 @@
 #'
 #' @keywords internal
 SEQexpand <- function(params) {
-  out <- local({
-    on.exit({
-      rm(list = setdiff(ls(), "out"))
-    }, add = TRUE)
-
-    # Variable pre-definition ===================================
+  # Variable pre-definition ===================================
     sum_elig <- NULL
     followup <- NULL
     dose <- NULL
@@ -21,8 +16,9 @@ SEQexpand <- function(params) {
     firstSwitch <- NULL
     trialID <- NULL
     lag <- NULL
+    treatment_val <- NULL
     tx_bas <- paste0(params@treatment, params@indicator.baseline)
-    DT <- copy(params@data)
+    DT <- params@data
 
     # Expansion =======================================================
     if (!params@weighted) {
@@ -48,12 +44,24 @@ SEQexpand <- function(params) {
     vars.sq <- unique(sub(params@indicator.squared, "", vars.sq))
     vars.kept <- c(vars, params@id, "trial", "period", "followup")
 
-    data <- DT[, list(period = Map(seq, get(params@time), .N - 1)), by = eval(params@id),
-               ][, cbind(.SD, trial = rowid(get(params@id)) - 1)
+    data <- DT[, list(period = Map(seq, get(params@time), pmin(.N - 1, get(params@time) + params@followup.max))), by = eval(params@id),
+               ][, trial := rowid(get(params@id)) - 1
                  ][, list(period = unlist(.SD)), by = c(eval(params@id), "trial")
                    ][, followup := as.integer(seq_len(.N) - 1), by = c(eval(params@id), "trial")
                      ][followup <= params@followup.max,
                        ][followup >= params@followup.min, ]
+
+    if (params@selection.random && !params@selection.first_trial) {
+      set.seed(params@seed)
+      eligible_starts <- DT[get(params@eligible) == 1,
+                             list(trialID = paste0(get(params@id), "-", get(params@time)),
+                                  treatment_val = get(params@treatment))]
+      IDs_treated <- unique(eligible_starts[treatment_val != params@treat.level[[1]], trialID])
+      set_control <- unique(eligible_starts[treatment_val == params@treat.level[[1]], trialID])
+      subset_control <- sample(set_control, round(length(set_control) * params@selection.prob))
+      data[, trialID := paste0(get(params@id), "-", trial)]
+      data <- data[trialID %in% c(IDs_treated, subset_control)][, trialID := NULL]
+    }
 
     data_list <- list()
     if (length(c(vars.time, vars.sq)) > 0) {
@@ -62,6 +70,7 @@ SEQexpand <- function(params) {
 
       vars.found <- unique(c(vars.time, vars.sq, "period", "trial", params@id, params@outcome))
       data_list[["time"]] <- data.time[, vars.found, with = FALSE]
+      rm(data.time)
     }
     if (length(vars.base) > 0) {
       data.base <- data[DT, on = c(eval(params@id), "trial" = eval(params@time)), .SDcols = vars.base, nomatch = 0
@@ -70,12 +79,14 @@ SEQexpand <- function(params) {
       vars.found <- unique(c(paste0(vars.base, params@indicator.baseline), "period", "trial", params@id))
       setnames(data.base, old = vars.base, new = paste0(vars.base, params@indicator.baseline))
       data_list[["base"]] <- data.base[, vars.found, with = FALSE]
+      rm(data.base)
     }
     if (length(data_list) > 1) {
-      out <- Reduce(function(x, y) merge(x, y, by = c(params@id, "trial", "period"), all = TRUE), data_list)
+      out <- Reduce(function(x, y) x[y, on = c(params@id, "trial", "period"), nomatch = NULL], data_list)
     } else if (length(data_list) == 1) {
       out <- data_list[[1]]
     }
+    rm(data_list)
 
     out <- out[get(paste0(params@eligible, params@indicator.baseline)) == 1,
                ][, paste0(params@eligible, params@indicator.baseline) := NULL]
@@ -106,8 +117,9 @@ SEQexpand <- function(params) {
           }
           out[!is.na(isExcused), excused_tmp := cumsum(isExcused), by = c(params@id, "trial")
               ][(excused_tmp) > 0, switch := FALSE, by = c(params@id, "trial")
-                ][, excused_tmp := FALSE]
-        } 
+                ][, excused_tmp := NULL]
+          if ("isExcused" %in% names(out)) out[, isExcused := NULL]
+        }
       }  else {
         # Automatic switch definition (based on treatment and treatment lag)
         out[, lag := shift(get(params@treatment), fill = get(params@treatment)[1]), by = c(params@id, "trial")]
@@ -133,8 +145,9 @@ SEQexpand <- function(params) {
             trial_sq = trial^2,
             switch = get(params@treatment) != shift(get(params@treatment), fill = get(params@treatment)[1])), by = c(params@id, "trial")]
         }
+        out[, lag := NULL]
       }
-      out[, firstSwitch := if (any(switch)) which(switch)[1] else .N, by = c(params@id, "trial")]
+      out[, firstSwitch := { m <- match(TRUE, switch); if (is.na(m)) .N else m }, by = c(params@id, "trial")]
       out <- out[out[, .I[seq_len(firstSwitch[1])], by = c(params@id, "trial")]$V1
                  ][, paste0(params@outcome) := ifelse(switch, NA, get(params@outcome))
                    ][, `:=`(firstSwitch = NULL)
@@ -147,16 +160,5 @@ SEQexpand <- function(params) {
                    ][, "trial.first" := NULL]
     }
     
-    if (params@selection.random) {
-      set.seed(params@seed)
-      out[, "trialID" := paste0(params@id, "-", trial)]
-      IDs <- unique(out[get(paste0(params@treatment, params@indicator.baseline)) != params@treat.level[[1]], ][["trialID"]])
-      set <- unique(out[get(paste0(params@treatment, params@indicator.baseline)) == params@treat.level[[1]], ][["trialID"]])
-      subset <- sample(set, round(length(set) * params@selection.prob))
-      out <- out[trialID %in% c(IDs, subset),
-                 ][, trialID := NULL]
-    }
-    return(out)
-  })
   return(out)
 }

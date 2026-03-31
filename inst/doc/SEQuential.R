@@ -9,7 +9,7 @@ library(SEQTaRget)
 
 options <- SEQopts(km.curves = TRUE, #asks the function to return survival and risk estimates
                    bootstrap = TRUE, #asks the model to preform bootstrapping
-                   bootstrap.nboot = 10) #asks the model for 10 bootstrap samples
+                   bootstrap.nboot = 20) #asks the model for 20 bootstrap samples
 
 ## ----running------------------------------------------------------------------
 data <- SEQdata
@@ -22,7 +22,7 @@ model <- SEQuential(data, id.col = "ID",
                           fixed.cols = "sex",
                           method = "ITT", options = options)
 
-## ----outcome------------------------------------------------------------------
+## ----outcome, fig.alt="Survival curve by treatment group."--------------------
 outcome(model)     # Returns a list of only the outcome models 
 km_curve(model)    # Prints the survival curve
 risk_data(model)

@@ -7,7 +7,7 @@ knitr::opts_chunk$set(
 ## ----setup--------------------------------------------------------------------
 library(SEQTaRget)
 
-## -----------------------------------------------------------------------------
+## ----fig.alt="Risk plot by treatment group."----------------------------------
 options <- SEQopts(# tells SEQuential to create Kaplan-Meier curves
                    km.curves = TRUE,
                    # tells SEQuential to weight the outcome model
@@ -35,7 +35,7 @@ survival_data <- km_data(model)
 risk_data(model)
 risk_comparison(model)
 
-## -----------------------------------------------------------------------------
+## ----fig.alt="Risk plot by treatment group."----------------------------------
 options <- SEQopts(km.curves = TRUE,
                    weighted = TRUE, 
                    # tells SEQuential to build weights from the post-expanded data
@@ -57,7 +57,7 @@ km_curve(model, plot.type = "risk")
 risk_data(model)
 risk_comparison(model)
 
-## -----------------------------------------------------------------------------
+## ----fig.alt="Risk plot by treatment group."----------------------------------
 options <- SEQopts(km.curves = TRUE,
                    weighted = TRUE,
                    weight.preexpansion = TRUE,
@@ -85,7 +85,7 @@ km_curve(model, plot.type = "risk")
 risk_data(model)
 risk_comparison(model)
 
-## -----------------------------------------------------------------------------
+## ----fig.alt="Risk plot by treatment group."----------------------------------
 options <- SEQopts(km.curves = TRUE,
                    weighted = TRUE,
                    weight.preexpansion = FALSE,
@@ -109,7 +109,7 @@ km_curve(model, plot.type = "risk")
 risk_data(model)
 risk_comparison(model)
 
-## -----------------------------------------------------------------------------
+## ----fig.alt="Risk plot by treatment group."----------------------------------
 options <- SEQopts(km.curves = TRUE,
                    weighted = TRUE,
                    weight.preexpansion = FALSE,
