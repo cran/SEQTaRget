@@ -1,7 +1,7 @@
 Package: SEQTaRget
 Type: Package
 Title: Sequential Trial Emulation
-Version: 1.4.1
+Version: 1.4.2
 Authors@R: c(person(given = "Ryan",
                     family = "O'Dea",
                     role = c("aut", "cre"),
@@ -40,17 +40,19 @@ Description: Implementation of sequential trial emulation for the analysis of ob
 License: MIT + file LICENSE
 Encoding: UTF-8
 LazyData: true
-RoxygenNote: 7.3.3
 Suggests: rmarkdown, testthat (>= 3.0.0)
-Imports: data.table, doFuture, doRNG, fastglm, future, future.apply,
-        ggplot2, knitr, methods, stringr, survival, parallelly
+Imports: data.table, parglm, doFuture, doRNG, fastglm, future,
+        future.apply, ggplot2, knitr, methods, stringr, survival,
+        parallelly
+Config/roxygen2/markdown: TRUE
+Config/roxygen2/version: 8.0.0
 Config/testthat/edition: 3
 Depends: R (>= 4.1)
 URL: https://causalinference.github.io/SEQTaRget/,
         https://github.com/CausalInference/SEQTaRget
 VignetteBuilder: knitr
 NeedsCompilation: no
-Packaged: 2026-03-31 17:26:41 UTC; runner
+Packaged: 2026-05-21 07:34:24 UTC; ryanodea
 Author: Ryan O'Dea [aut, cre] (ORCID: <https://orcid.org/0009-0000-0103-9546>),
   Alejandro Szmulewicz [aut] (ORCID:
     <https://orcid.org/0000-0002-2664-802X>),
@@ -62,4 +64,4 @@ Author: Ryan O'Dea [aut, cre] (ORCID: <https://orcid.org/0009-0000-0103-9546>),
     <https://ror.org/03vek6s52>)
 Maintainer: Ryan O'Dea <ryan.odea@psi.ch>
 Repository: CRAN
-Date/Publication: 2026-03-31 22:50:10 UTC
+Date/Publication: 2026-05-21 08:00:02 UTC

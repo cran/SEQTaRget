@@ -7,7 +7,6 @@
 #' @keywords internal
 SEQexpand <- function(params) {
   # Variable pre-definition ===================================
-    sum_elig <- NULL
     followup <- NULL
     dose <- NULL
     trial <- NULL
@@ -29,7 +28,7 @@ SEQexpand <- function(params) {
                        params@visit.denominator, params@visit.numerator,
                        params@deviation.col, tx_bas)
     }
-    vars <- unique(c(unlist(strsplit(vars.intake, "\\+|\\*|\\:")),
+    vars <- unique(c(formula_vars(vars.intake),
                      params@treatment, params@cense, params@cense.eligible, params@visit,
                      params@compevent, unlist(params@weight.eligible_cols), params@subgroup))
     vars.nin <- c("dose", "dose_sq", params@time, paste0(params@time, params@indicator.squared), "tx_lag", "censored")
@@ -42,7 +41,6 @@ SEQexpand <- function(params) {
     vars.base <- unique(gsub(params@indicator.baseline, "", vars.base))
     vars.base <- c(vars.base[!vars.base %in% params@time], params@eligible)
     vars.sq <- unique(sub(params@indicator.squared, "", vars.sq))
-    vars.kept <- c(vars, params@id, "trial", "period", "followup")
 
     data <- DT[, list(period = Map(seq, get(params@time), pmin(.N - 1, get(params@time) + params@followup.max))), by = eval(params@id),
                ][, trial := rowid(get(params@id)) - 1
@@ -50,6 +48,8 @@ SEQexpand <- function(params) {
                    ][, followup := as.integer(seq_len(.N) - 1), by = c(eval(params@id), "trial")
                      ][followup <= params@followup.max,
                        ][followup >= params@followup.min, ]
+
+    n_expanded <- nrow(data)
 
     if (params@selection.random && !params@selection.first_trial) {
       set.seed(params@seed)
@@ -91,6 +91,17 @@ SEQexpand <- function(params) {
     out <- out[get(paste0(params@eligible, params@indicator.baseline)) == 1,
                ][, paste0(params@eligible, params@indicator.baseline) := NULL]
 
+    # Truncate each trial at (and including) the first outcome event row, so that
+    # subjects who experience the outcome early are not carried forward with outcome=0
+    # from subsequent periods in the original data.
+    out <- out[out[, .I[seq_len(match(1L, get(params@outcome), nomatch = .N))],
+                   by = c(params@id, "trial")]$V1]
+
+    # Row count after eligibility filtering and outcome truncation, before any
+    # method-specific reduction (dose-response, PP censoring, first-trial selection).
+    # Matches the stage at which pySEQTarget reports "Expanded dataset".
+    n_filtered <- nrow(out)
+
     if (params@method == "dose-response") {
       out <- out[, dose := cumsum(get(params@treatment)), by = c(eval(params@id), "trial")][, `:=`(
         dose_sq = dose^2,
@@ -98,7 +109,7 @@ SEQexpand <- function(params) {
       )]
     }
 
-    if (params@method == "censoring") {
+    if (params@method == "censoring" && !params@expand.only) {
       out[, switch := FALSE]
       if (params@deviation) {
         # Censoring on deviation condition
@@ -160,5 +171,18 @@ SEQexpand <- function(params) {
                    ][, "trial.first" := NULL]
     }
     
+  if (params@verbose) {
+    n_cols <- ncol(out)
+    cat("\nPre-filter expansion:", format(n_expanded, big.mark = ","), "observations\n")
+    sampled <- params@selection.random && !params@selection.first_trial
+    censored <- params@method == "censoring" && !params@expand.only
+    quals <- c(if (sampled) "post-selection.random", if (censored) "pre-censoring")
+    expanded_label <- if (length(quals) > 0)
+      paste0("Expanded dataset (", paste(quals, collapse = ", "), ")") else "Expanded dataset"
+    cat("\n", expanded_label, ": ", format(n_filtered, big.mark = ","), " observations, ", n_cols, " variables\n", sep = "")
+    if (censored)
+      cat("\nExpanded dataset (post-censoring): ", format(nrow(out), big.mark = ","), " observations, ", n_cols, " variables\n", sep = "")
+  }
+
   return(out)
 }

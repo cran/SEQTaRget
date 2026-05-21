@@ -25,12 +25,16 @@ SEQopts(
   deviation.excused_cols = c(NA, NA),
   excused = FALSE,
   excused.cols = c(NA, NA),
+  expand.only = FALSE,
   fastglm.method = 2L,
+  glm.package = "fastglm",
+  parglm.control = NULL,
   followup.class = FALSE,
   followup.include = TRUE,
   followup.max = Inf,
   followup.min = 0,
   followup.spline = FALSE,
+  followup.spline.df = 4L,
   hazard = FALSE,
   indicator.baseline = "_bas",
   indicator.squared = "_sq",
@@ -45,6 +49,7 @@ SEQopts(
   plot.subtitle = NA,
   plot.title = NA,
   plot.type = "survival",
+  risk.times = NA,
   seed = NULL,
   selection.first_trial = FALSE,
   selection.prob = 0.8,
@@ -106,7 +111,13 @@ SEQopts(
 
 \item{excused.cols}{List: list of column names for treatment switch excuses - should be the same length, and ordered the same as \code{treat.level}}
 
-\item{fastglm.method}{Integer: decomposition method for fastglm (1-QR, 2-Cholesky, 3-LDLT, 4-QR.FPIV), default is \code{2L}}
+\item{expand.only}{Logical: if \code{TRUE}, \code{\link[=SEQuential]{SEQuential()}} returns the expanded \code{data.table} immediately after expansion and skips weighting, outcome modelling and survival/risk steps. Useful when you only need the expanded dataset (e.g. to inspect or store separately). Default is \code{FALSE}}
+
+\item{fastglm.method}{Integer: decomposition method for fastglm (\code{0L}-column-pivoted QR, \code{1L}-unpivoted QR, \code{2L}-LLT Cholesky, \code{3L}-LDLT Cholesky), default is \code{2L}}
+
+\item{glm.package}{Character: package to use for fitting GLMs, either \code{"fastglm"} (default) or \code{"parglm"}. When \code{"parglm"} is selected the \code{nthreads} option controls the number of threads passed to \code{parglm::parglm.fit()}. For most realistic SEQTaRget workloads (expanded datasets up to approximately a few million rows) \code{"fastglm"} is faster; \code{"parglm"} may help only on substantially larger datasets where the parallel chunking outweighs its setup overhead.}
+
+\item{parglm.control}{A control object from \code{\link[parglm:parglm.control]{parglm::parglm.control()}} to pass to \code{parglm::parglm.fit()}. Only used when \code{glm.package = "parglm"}. Defaults to \code{parglm::parglm.control(method = "FAST")}. If you encounter a \verb{chol(): decomposition failed} error (e.g. with near-singular model matrices on large datasets), pass \code{parglm.control = parglm::parglm.control(method = "LAPACK")} to use the more numerically stable QR decomposition instead, or switch to using the fastglm backend.}
 
 \item{followup.class}{Logical: treat followup as a class, e.g. expands every time to it's own indicator column, default is \code{FALSE}}
 
@@ -116,7 +127,9 @@ SEQopts(
 
 \item{followup.min}{Numeric: minimum follow-up time since trial enrollment to include, must be non-negative, default is \code{0}}
 
-\item{followup.spline}{Logical: treat followup as a cubic spline, default is \code{FALSE}}
+\item{followup.spline}{Logical: treat followup as a natural cubic spline (\code{splines::ns()}), default is \code{FALSE}}
+
+\item{followup.spline.df}{Integer: degrees of freedom passed to \code{splines::ns()} when \code{followup.spline = TRUE}. With \code{df = k}, \code{ns()} places \code{k - 1} interior knots at quantiles of \code{followup}. Must be \verb{>= 1}; \code{df = 1} is equivalent to a linear term and is generally not what you want. Default is \code{4} (3 interior knots).}
 
 \item{hazard}{Logical: hazard error calculation instead of survival estimation, default is \code{FALSE}}
 
@@ -130,7 +143,7 @@ SEQopts(
 
 \item{ncores}{Integer: number of cores to use in parallel processing, default is one less than system max, see \code{\link[parallelly:availableCores]{parallelly::availableCores()}}}
 
-\item{nthreads}{Integer: number of threads to use for data.table processing, default is \code{\link[data.table:openmp-utils]{data.table::getDTthreads()}}}
+\item{nthreads}{Integer: number of threads to use for data.table processing, default is \code{\link[data.table:getDTthreads]{data.table::getDTthreads()}}}
 
 \item{numerator}{String: numerator covariates to the right hand side of a formula object}
 
@@ -145,6 +158,8 @@ SEQopts(
 \item{plot.title}{Character: Title for output plot if \code{km.curves = TRUE}}
 
 \item{plot.type}{Character: Type of plot to create if \code{km.curves = TRUE}, available options are \code{'survival'} (the default), \code{'risk'}, and \code{'inc'} (in the case of censoring)}
+
+\item{risk.times}{Numeric vector: follow-up times (in the data's follow-up units) at which to report risk difference and risk ratio when \code{km.curves = TRUE}. Each requested time is snapped to the latest available follow-up at or before it. The final follow-up time is always included. Default \code{NA} reports only the final follow-up time.}
 
 \item{seed}{Integer: starting seed}
 
@@ -180,7 +195,7 @@ SEQopts(
 
 \item{weight.upper}{Numeric: weights truncated at upper end at this weight, default is \code{Inf}}
 
-\item{weighted}{Logical: whether or not to preform weighted analysis, default is \code{FALSE}}
+\item{weighted}{Logical: whether or not to perform weighted analysis, default is \code{FALSE}}
 }
 \value{
 An object of class 'SEQopts'

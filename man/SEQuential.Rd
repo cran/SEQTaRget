@@ -19,7 +19,7 @@ SEQuential(
 )
 }
 \arguments{
-\item{data}{data.frame or data.table, will preform expansion according to arguments passed through the \code{options} argument}
+\item{data}{data.frame or data.table, will perform expansion according to arguments passed through the \code{options} argument}
 
 \item{id.col}{String: column name of the id column}
 
@@ -35,14 +35,14 @@ SEQuential(
 
 \item{fixed.cols}{List: column names for fixed columns}
 
-\item{method}{String: method of analysis to preform; should be one of \code{"ITT"}, \code{"dose-response"}, or \code{"censoring"}}
+\item{method}{String: method of analysis to perform; should be one of \code{"ITT"}, \code{"dose-response"}, or \code{"censoring"}}
 
 \item{options}{List: optional list of parameters from \code{\link[=SEQopts]{SEQopts()}}}
 
 \item{verbose}{Logical: if TRUE, cats progress to console, default is \code{TRUE}}
 }
 \value{
-An S4 object of class SEQoutput
+An S4 object of class SEQoutput. If \code{options = SEQopts(expand.only = TRUE)}, returns the expanded \code{data.table} directly, with analysis steps skipped.
 }
 \description{
 \code{SEQuential} is an all-in-one API to SEQuential analysis, returning a SEQoutput object of results. More specific examples can be found on pages at \url{https://causalinference.github.io/SEQTaRget/}

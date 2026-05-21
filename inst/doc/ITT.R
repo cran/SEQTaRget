@@ -4,6 +4,7 @@ knitr::opts_chunk$set(
   comment = "#>",
   eval = identical(Sys.getenv("IN_PKGDOWN"), "true") && identical(Sys.getenv("GITHUB_ACTIONS"), "true")
 )
+data.table::setDTthreads(2)
 
 ## ----setup--------------------------------------------------------------------
 # library(SEQTaRget)

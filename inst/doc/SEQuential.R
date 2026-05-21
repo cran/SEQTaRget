@@ -3,12 +3,13 @@ knitr::opts_chunk$set(
   collapse = TRUE,
   comment = "#>"
 )
+data.table::setDTthreads(2)
 
 ## ----setup--------------------------------------------------------------------
 library(SEQTaRget)
 
 options <- SEQopts(km.curves = TRUE, #asks the function to return survival and risk estimates
-                   bootstrap = TRUE, #asks the model to preform bootstrapping
+                   bootstrap = TRUE, #asks the model to perform bootstrapping
                    bootstrap.nboot = 20) #asks the model for 20 bootstrap samples
 
 ## ----running------------------------------------------------------------------

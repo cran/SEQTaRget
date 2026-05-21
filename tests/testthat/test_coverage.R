@@ -123,6 +123,7 @@ test_that("show with km.curves", {
 })
 
 test_that("show with LTFU weights", {
+  skip_on_cran()
   model <- SEQuential(copy(SEQdata.LTFU), "ID", "time", "eligible", "tx_init", "outcome",
                       list("N", "L", "P"), list("sex"),
                       method = "ITT",
@@ -147,7 +148,8 @@ test_that("multinomial model fitting and prediction", {
   set.seed(1)
   X <- cbind(1, matrix(rnorm(300), 100, 3))
   y <- sample(c(0, 1, 2), 100, replace = TRUE)
-  model <- SEQTaRget:::multinomial(X, y, method = 2)
+  params <- SEQopts()
+  model <- SEQTaRget:::multinomial(X, y, params = params)
   expect_true(is.list(model))
   expect_true("models" %in% names(model))
   expect_true("baseline" %in% names(model))
@@ -161,7 +163,8 @@ test_that("multinomial.summary returns a well-formed data.frame", {
   set.seed(1)
   X <- cbind(1, matrix(rnorm(300), 100, 3))
   y <- sample(c(0, 1, 2), 100, replace = TRUE)
-  model <- SEQTaRget:::multinomial(X, y, method = 2)
+  params <- SEQopts()
+  model <- SEQTaRget:::multinomial(X, y, params = params)
   result <- SEQTaRget:::multinomial.summary(model)
   expect_s3_class(result, "data.frame")
   expect_true(all(c("Class", "Term", "Coefficient", "Std.Error", "Z.Value", "P.Value") %in% names(result)))
@@ -175,7 +178,8 @@ test_that("multinomial.predict returns full probability matrix when target is NU
   set.seed(1)
   X <- cbind(1, matrix(rnorm(300), 100, 3))
   y <- sample(c(0, 1, 2), 100, replace = TRUE)
-  model <- SEQTaRget:::multinomial(X, y, method = 2)
+  params <- SEQopts()
+  model <- SEQTaRget:::multinomial(X, y, params = params)
   probs <- SEQTaRget:::multinomial.predict(model, X, target = NULL)
   expect_true(is.matrix(probs))
   expect_equal(ncol(probs), 3)
@@ -188,16 +192,17 @@ test_that("multinomial.predict errors on invalid target", {
   set.seed(1)
   X <- cbind(1, matrix(rnorm(300), 100, 3))
   y <- sample(c(0, 1, 2), 100, replace = TRUE)
-  model <- SEQTaRget:::multinomial(X, y, method = 2)
+  params <- SEQopts()
+  model <- SEQTaRget:::multinomial(X, y, params = params)
   expect_error(SEQTaRget:::multinomial.predict(model, X, target = "99"), "not found")
 })
 
-# ── internal_misc.R format.time ─────────────────────────────────────────────
+# ── internal_misc.R format_time ─────────────────────────────────────────────
 
-test_that("format.time handles seconds, minutes, and hours", {
-  expect_match(SEQTaRget:::format.time(30), "seconds")
-  expect_match(SEQTaRget:::format.time(90), "minute")
-  expect_match(SEQTaRget:::format.time(3700), "hour")
+test_that("format_time handles seconds, minutes, and hours", {
+  expect_match(SEQTaRget:::format_time(30), "seconds")
+  expect_match(SEQTaRget:::format_time(90), "minute")
+  expect_match(SEQTaRget:::format_time(3700), "hour")
 })
 
 # ── SEQexpand.R: selection.first_trial ──────────────────────────────────────
@@ -286,6 +291,7 @@ test_that("Hazard with competing event", {
 })
 
 test_that("Hazard bootstrap with competing event", {
+  skip_on_cran()
   data <- copy(SEQdata)
   set.seed(42)
   data[, compevent := as.integer(runif(.N) < 0.02)]
@@ -302,6 +308,7 @@ test_that("Hazard bootstrap with competing event", {
 # ── SEQestimate.R: additional branches ──────────────────────────────────────
 
 test_that("SEQestimate with bootstrap and LTFU", {
+  skip_on_cran()
   time <- SEQestimate(copy(SEQdata.LTFU), "ID", "time", "eligible", "tx_init", "outcome",
                       list("N", "L", "P"), list("sex"),
                       method = "ITT",

@@ -1,7 +1,6 @@
 #' Internal function for creating survival curves
 #'
 #' @import data.table future doFuture doRNG future.apply
-#' @importFrom fastglm fastglm
 #' @importFrom stats setNames ave
 #'
 #' @keywords internal
@@ -23,7 +22,7 @@ internal.survival <- function(params, outcome) {
       }
       if (!is.na(params@compevent)) {
         ce.data <- prepare.data_cached(DT, params, case = "surv", type = "compevent", model = NA, cache)
-        ce.model <- clean_fastglm(fastglm(ce.data$X, ce.data$y, family = quasibinomial(link = "logit"), method = params@fastglm.method))
+        ce.model <- clean_fastglm(fit_glm(ce.data$X, ce.data$y, family = quasibinomial(link = "logit"), params = params))
         rm(ce.data)
       }
       
@@ -79,8 +78,12 @@ internal.survival <- function(params, outcome) {
         keep <- list("followup", inc, surv)
         kept <- intersect(keep, names(result_dt))
 
-        out_list[[i]] <- rbind(fup0, result_dt[followup > 0
-                                                ][, c(unlist(kept)), with = FALSE]
+        # result_dt[k] = survival after completing interval k = S at time k+1.
+        # Shift labels by +1 so followup=k means "after k intervals elapsed",
+        # giving rows 0..survival.max+1 with the baseline row (followup=0, surv=1)
+        # correctly placed and the final interval's estimate at followup=survival.max+1.
+        result_dt[, followup := followup + 1L]
+        out_list[[i]] <- rbind(fup0, result_dt[, c(unlist(kept)), with = FALSE]
                                )[, eval(risk) := 1 - get(surv)]
         rm(result_dt)
       }
@@ -150,12 +153,14 @@ internal.survival <- function(params, outcome) {
       rm(data)
       DT.se <- data_all[, list(SE = sd(value)), by = c("followup", "variable")]
 
-      # Per-iteration final risks for paired RD/RR CI computation in create.risk()
+      # Per-iteration risks at the requested follow-up times for paired RD/RR CI
+      # computation in create.risk(). Snap requested times to the follow-up grid.
       var_type <- if (any(grepl("^inc_", data_all[["variable"]]))) "^inc_" else "^risk_"
+      report_times <- resolve_risk_times(full$data[["followup"]], params@risk.times)
       boot_risks <- data_all[variable %like% var_type
                              ][, variable := as.character(variable)
-                               ][, .SD[.N], by = c("variable", "boot_idx")
-                                 ][, .(variable, boot_idx, value)]
+                               ][followup %in% report_times
+                                 ][, .(variable, boot_idx, followup, value)]
 
       if (params@bootstrap.CI_method == "se") {
         z <- qnorm(1 - (1 - params@bootstrap.CI)/2)

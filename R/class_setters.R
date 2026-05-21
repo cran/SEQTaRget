@@ -32,6 +32,7 @@ parameter.setter <- function(data, DT,
     followup.min = opts@followup.min,
     followup.max = opts@followup.max,
     survival.max = opts@survival.max,
+    risk.times = opts@risk.times,
     weighted = opts@weighted,
     weight.preexpansion = opts@weight.preexpansion,
     excused = opts@excused,
@@ -49,10 +50,13 @@ parameter.setter <- function(data, DT,
     indicator.baseline = opts@indicator.baseline,
     indicator.squared = opts@indicator.squared,
     fastglm.method = opts@fastglm.method,
+    glm.package = opts@glm.package,
+    parglm.control = opts@parglm.control,
     multinomial = opts@multinomial,
     treat.level = opts@treat.level,
     followup.class = opts@followup.class,
     followup.spline = opts@followup.spline,
+    followup.spline.df = opts@followup.spline.df,
     weight.eligible_cols = opts@weight.eligible_cols,
     plot.type = opts@plot.type,
     plot.title = opts@plot.title,
@@ -61,12 +65,14 @@ parameter.setter <- function(data, DT,
     plot.colors = opts@plot.colors,
     subgroup = opts@subgroup,
     data.return = opts@data.return,
+    expand.only = opts@expand.only,
     weight.lag_condition = opts@weight.lag_condition,
     weight.lower = opts@weight.lower,
     weight.upper = opts@weight.upper,
     weight.p99 = opts@weight.p99,
     selection.first_trial = opts@selection.first_trial,
     selection.prob = opts@selection.prob,
+    selection.random = opts@selection.random,
     deviation = opts@deviation,
     deviation.excused = opts@deviation.excused,
     deviation.col = opts@deviation.col,
@@ -96,6 +102,14 @@ parameter.simplifier <- function(params) {
   }
   if (is.infinite(params@followup.max)) params@followup.max <- max(params@data[[params@time]])
   if (is.infinite(params@survival.max)) params@survival.max <- params@followup.max
+
+  # Fail fast on out-of-range risk.times before any expensive computation. The
+  # survival grid runs to survival.max + 1, so that is the largest reportable time.
+  if (!all(is.na(params@risk.times))) {
+    bad <- params@risk.times[!is.na(params@risk.times) & params@risk.times > params@survival.max + 1]
+    if (length(bad) > 0) stop("'risk.times' value(s) exceed the maximum follow-up (", params@survival.max + 1, "): ",
+                              paste(bad, collapse = ", "))
+  }
 
   if (allNA(params@excused.cols) && params@excused && params@method == "censoring") {
     warning("No excused variables provided for excused censoring, automatically changed to excused = FALSE")
