@@ -110,9 +110,11 @@ setMethod("show", "SEQoutput", function(object) {
     }
     if (!is.na(params@compevent)) {
       cat("Competing Event Model ============================================ \n")
-      for (i in seq_along(slot(object, "ce.model"))) {
-        if (!is.na(params@subgroup)) cat("For subgroup: ", slot(object, "ce.model")[[i]], "\n")
-        print(.coef_table(slot(object, "ce.model")[[i]][[1]]))
+      ce.models <- slot(object, "ce.model")
+      for (i in seq_along(ce.models)) {
+        if (is.null(ce.models[[i]]) || length(ce.models[[i]]) == 0) next
+        if (!is.na(params@subgroup)) cat("For subgroup: ", names(ce.models)[[i]], "\n")
+        print(.coef_table(ce.models[[i]][[1]]))
       }
     }
     
@@ -136,12 +138,22 @@ setMethod("show", "SEQoutput", function(object) {
   cat("\nDiagnostic Tables ================================================== \n")
   outcome.unique <- slot(object, "info")$outcome.unique
   outcome.nonunique <- slot(object, "info")$outcome.nonunique
+  followup.unique <- slot(object, "info")$followup.unique
+  followup.nonunique <- slot(object, "info")$followup.nonunique
   for (i in seq_along(outcome.unique)) {
     if (!is.na(params@subgroup)) cat("For subgroup: ", names(outcome.unique)[[i]], "\n")
-    cat("Unique Outcome Table: ")
+    cat("Unique Outcome Table (distinct subjects who had the outcome): ")
     print(kable(outcome.unique[[i]]))
-    cat("\nNon-Unique Outcome Table: ")
+    cat("\nNon-Unique Outcome Table (total outcome events): ")
     print(kable(outcome.nonunique[[i]]))
+    if (!is.null(followup.unique)) {
+      cat("\nUnique Follow-up Table (distinct subjects contributing follow-up): ")
+      print(kable(followup.unique[[i]]))
+    }
+    if (!is.null(followup.nonunique)) {
+      cat("\nNon-Unique Follow-up Table (person-time intervals): ")
+      print(kable(followup.nonunique[[i]]))
+    }
   }
     
   if (slot(params, "method") == "censoring") {
@@ -152,10 +164,15 @@ setMethod("show", "SEQoutput", function(object) {
   }
   
   if (!is.na(slot(params, "compevent"))) {
-    cat("\nUnique Competing Event Table: ")
-    print(slot(object, "info")$compevent.unique)
-    cat("\nNon-Unique Competing Event Table: ")
-    print(slot(object, "info")$compevent.nonunique)
+    compevent.unique <- slot(object, "info")$compevent.unique
+    compevent.nonunique <- slot(object, "info")$compevent.nonunique
+    for (i in seq_along(compevent.unique)) {
+      if (!is.na(params@subgroup)) cat("For subgroup: ", names(compevent.unique)[[i]], "\n")
+      cat("\nUnique Competing Event Table: ")
+      print(kable(compevent.unique[[i]]))
+      cat("\nNon-Unique Competing Event Table: ")
+      print(kable(compevent.nonunique[[i]]))
+    }
   }
 })
 
@@ -169,8 +186,11 @@ setMethod("show", "SEQoutput", function(object) {
 numerator <- function(object) {
   if (!is(object, "SEQoutput")) stop("Object is not of class SEQoutput")
   if (!object@params@weighted) stop("SEQuential process was not weighted")
-  return(list(numerator0 = lapply(object@weight.statistics, function(x) x[[1]]$n0.coef),
-              numerator1 = lapply(object@weight.statistics, function(x) x[[1]]$n1.coef)))
+  arm <- function(i) lapply(object@weight.statistics, function(x) {
+    coefs <- x[[1]]$coef.numerator
+    if (length(coefs) >= i) coefs[[i]] else NULL
+  })
+  return(list(numerator0 = arm(1L), numerator1 = arm(2L)))
 }
 
 #' Retrieves Denominator Models from SEQuential object
@@ -183,8 +203,11 @@ numerator <- function(object) {
 denominator <- function(object) {
   if (!is(object, "SEQoutput")) stop("Object is not of class SEQoutput")
   if (!object@params@weighted) stop("SEQuential process was not weighted")
-  return(list(denominator0 = lapply(object@weight.statistics, function(x) x[[1]]$d0.coef),
-              denominator1 = lapply(object@weight.statistics, function(x) x[[1]]$d1.coef)))
+  arm <- function(i) lapply(object@weight.statistics, function(x) {
+    coefs <- x[[1]]$coef.denominator
+    if (length(coefs) >= i) coefs[[i]] else NULL
+  })
+  return(list(denominator0 = arm(1L), denominator1 = arm(2L)))
 }
 
 #' Retrieves Outcome Models from SEQuential object
@@ -293,10 +316,17 @@ risk_data <- function(object) {
 }
 
 #' Function to return risk information from a SEQuential object
-#' 
+#'
 #' @param object SEQoutput object
 #' @importFrom methods is slot
-#' @returns A data frame of risk information at end of followup (risk ratios, risk differences and confidence intervals, if bootstrapped)
+#' @returns A data frame of risk comparison information at the reported follow-up time(s):
+#'   risk ratios and risk differences, and when bootstrapped their confidence
+#'   intervals and standard errors. The bootstrap standard errors are reported
+#'   regardless of `bootstrap.CI_method`: `RD SE` is the standard error of the
+#'   risk difference (natural scale) and `log(RR) SE` is the standard error of
+#'   the log risk ratio. For an inverse-variance-weighted meta-analysis across
+#'   samples, pool `Risk Difference` with `RD SE`, and `log(`Risk Ratio`)` with
+#'   `log(RR) SE` (then exponentiate the pooled ratio).
 #' @export
 risk_comparison <- function(object) {
   if (!is(object, "SEQoutput")) stop("Object is not of class SEQoutput")
@@ -323,7 +353,18 @@ hazard_ratio <- function(object) {
 #' @param object SEQoutput object
 #'
 #' @importFrom methods is slot
-#' @returns List of diagnostic tables
+#' @returns A named list of diagnostic tables, each broken down by baseline treatment arm.
+#'   The "unique" and "non-unique" variants count different things:
+#'   \itemize{
+#'     \item \code{outcome.unique} / \code{outcome.nonunique}: distinct subjects who had the
+#'       outcome vs. the total number of outcome events. These coincide for a one-time
+#'       (terminal) outcome, since each subject contributes at most one event row.
+#'     \item \code{followup.unique} / \code{followup.nonunique}: distinct subjects contributing
+#'       follow-up vs. the total number of person-time intervals (expanded rows). The
+#'       non-unique count is much larger because each subject contributes one row per
+#'       follow-up period; it is the denominator that, with \code{outcome.nonunique}, gives
+#'       the per-arm event rate.
+#'   }
 #' @export
 diagnostics <- function(object) {
   if (!is(object, "SEQoutput")) stop("Object is not of class SEQoutput")

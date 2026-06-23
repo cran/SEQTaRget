@@ -27,14 +27,13 @@ SEQopts(
   excused.cols = c(NA, NA),
   expand.only = FALSE,
   fastglm.method = 2L,
-  glm.package = "fastglm",
-  parglm.control = NULL,
   followup.class = FALSE,
   followup.include = TRUE,
   followup.max = Inf,
   followup.min = 0,
   followup.spline = FALSE,
   followup.spline.df = 4L,
+  glm.package = "fastglm",
   hazard = FALSE,
   indicator.baseline = "_bas",
   indicator.squared = "_sq",
@@ -44,6 +43,7 @@ SEQopts(
   nthreads = getDTthreads(),
   numerator = NA,
   parallel = FALSE,
+  parglm.control = NULL,
   plot.colors = c("#F8766D", "#00BFC4", "#555555"),
   plot.labels = NA,
   plot.subtitle = NA,
@@ -113,11 +113,7 @@ SEQopts(
 
 \item{expand.only}{Logical: if \code{TRUE}, \code{\link[=SEQuential]{SEQuential()}} returns the expanded \code{data.table} immediately after expansion and skips weighting, outcome modelling and survival/risk steps. Useful when you only need the expanded dataset (e.g. to inspect or store separately). Default is \code{FALSE}}
 
-\item{fastglm.method}{Integer: decomposition method for fastglm (\code{0L}-column-pivoted QR, \code{1L}-unpivoted QR, \code{2L}-LLT Cholesky, \code{3L}-LDLT Cholesky), default is \code{2L}}
-
-\item{glm.package}{Character: package to use for fitting GLMs, either \code{"fastglm"} (default) or \code{"parglm"}. When \code{"parglm"} is selected the \code{nthreads} option controls the number of threads passed to \code{parglm::parglm.fit()}. For most realistic SEQTaRget workloads (expanded datasets up to approximately a few million rows) \code{"fastglm"} is faster; \code{"parglm"} may help only on substantially larger datasets where the parallel chunking outweighs its setup overhead.}
-
-\item{parglm.control}{A control object from \code{\link[parglm:parglm.control]{parglm::parglm.control()}} to pass to \code{parglm::parglm.fit()}. Only used when \code{glm.package = "parglm"}. Defaults to \code{parglm::parglm.control(method = "FAST")}. If you encounter a \verb{chol(): decomposition failed} error (e.g. with near-singular model matrices on large datasets), pass \code{parglm.control = parglm::parglm.control(method = "LAPACK")} to use the more numerically stable QR decomposition instead, or switch to using the fastglm backend.}
+\item{fastglm.method}{Integer: decomposition method for fastglm (\code{0L}-column-pivoted QR, \code{1L}-unpivoted QR, \code{2L}-LLT Cholesky, \code{3L}-LDLT Cholesky, \code{4L}-full-pivoted QR, \code{5L}-Bidiagonal Divide and Conquer SVD), default is \code{2L}}
 
 \item{followup.class}{Logical: treat followup as a class, e.g. expands every time to it's own indicator column, default is \code{FALSE}}
 
@@ -130,6 +126,8 @@ SEQopts(
 \item{followup.spline}{Logical: treat followup as a natural cubic spline (\code{splines::ns()}), default is \code{FALSE}}
 
 \item{followup.spline.df}{Integer: degrees of freedom passed to \code{splines::ns()} when \code{followup.spline = TRUE}. With \code{df = k}, \code{ns()} places \code{k - 1} interior knots at quantiles of \code{followup}. Must be \verb{>= 1}; \code{df = 1} is equivalent to a linear term and is generally not what you want. Default is \code{4} (3 interior knots).}
+
+\item{glm.package}{Character: package to use for fitting GLMs, either \code{"fastglm"} (default) or \code{"parglm"}. When \code{"parglm"} is selected the \code{nthreads} option controls the number of threads passed to \code{parglm::parglm.fit()}. For most realistic SEQTaRget workloads (expanded datasets up to approximately a few million rows) \code{"fastglm"} is faster; \code{"parglm"} may help only on substantially larger datasets where the parallel chunking outweighs its setup overhead. Note that when \code{bootstrap = TRUE} only the main fit uses \code{"parglm"}: the bootstrap refits always use \code{"fastglm"}, warm-started from the main fit's coefficients, which is faster per resample than parglm's per-fit thread setup.}
 
 \item{hazard}{Logical: hazard error calculation instead of survival estimation, default is \code{FALSE}}
 
@@ -149,6 +147,8 @@ SEQopts(
 
 \item{parallel}{Logical: define if the SEQuential process is run in parallel, default is \code{FALSE}}
 
+\item{parglm.control}{A control object from \code{\link[parglm:parglm.control]{parglm::parglm.control()}} to pass to \code{parglm::parglm.fit()}. Only used when \code{glm.package = "parglm"}. Defaults to \code{parglm::parglm.control(method = "FAST")}. If you encounter a \verb{chol(): decomposition failed} error (e.g. with near-singular model matrices on large datasets), pass \code{parglm.control = parglm::parglm.control(method = "LAPACK")} to use the more numerically stable QR decomposition instead, or switch to using the fastglm backend.}
+
 \item{plot.colors}{Character: Colors for output plot if \code{km.curves = TRUE}, defaulted to ggplot2 defaults}
 
 \item{plot.labels}{Character: Color labels for output plot if \code{km.curves = TRUE} in order e.g. \code{c("risk.0", "risk.1")}}
@@ -159,9 +159,9 @@ SEQopts(
 
 \item{plot.type}{Character: Type of plot to create if \code{km.curves = TRUE}, available options are \code{'survival'} (the default), \code{'risk'}, and \code{'inc'} (in the case of censoring)}
 
-\item{risk.times}{Numeric vector: follow-up times (in the data's follow-up units) at which to report risk difference and risk ratio when \code{km.curves = TRUE}. Each requested time is snapped to the latest available follow-up at or before it. The final follow-up time is always included. Default \code{NA} reports only the final follow-up time.}
+\item{risk.times}{Numeric vector: follow-up times (in the data's follow-up units) at which to report risk difference and risk ratio when \code{km.curves = TRUE}. Each requested time is snapped to the latest available follow-up at or before it. The final follow-up time is always included; because the follow-up grid is zero-indexed (\code{followup} runs \code{0:survival.max}), this final time is \code{survival.max + 1}, so e.g. \code{survival.max = 120} reports a row at 121. Default \code{NA} reports only the final follow-up time.}
 
-\item{seed}{Integer: starting seed}
+\item{seed}{Integer: starting seed; the default \code{NULL} draws a single random integer when \code{SEQopts()} is called, so set this explicitly for reproducible bootstrap results}
 
 \item{selection.first_trial}{Logical: selects only the first eligible trial in the expanded dataset, default \code{FALSE}}
 
@@ -185,15 +185,15 @@ SEQopts(
 
 \item{weight.eligible_cols}{List: list of column names for indicator columns defining which weights are eligible for weight models - in order of \code{treat.level}}
 
-\item{weight.lower}{Numeric: IPCW weights truncated at this lower bound, must be non-negative, default is \code{0}}
+\item{weight.lower}{Numeric: IPCW weights truncated at this lower bound, must be non-negative, default is \code{0}. Truncation is applied only to the weights used to fit the outcome model; the weights reported in \code{weight.statistics} and in the returned data (when \code{data.return = TRUE}) are the untruncated values.}
 
 \item{weight.lag_condition}{Logical: whether weights should be conditioned on treatment lag value, default \code{TRUE}}
 
-\item{weight.p99}{Logical: forces weight truncation at 1st and 99th percentile weights, will override provided \code{weight.upper} and \code{weight.lower}}
+\item{weight.p99}{Logical: forces weight truncation at 1st and 99th percentile weights, will override provided \code{weight.upper} and \code{weight.lower}. The percentiles are taken from the untruncated weight distribution (as reported in \code{weight.statistics}), and as with \code{weight.lower}/\code{weight.upper} the truncation affects only the weights used to fit the outcome model.}
 
 \item{weight.preexpansion}{Logical: whether weighting should be done on pre-expanded data, default \code{TRUE}}
 
-\item{weight.upper}{Numeric: weights truncated at upper end at this weight, default is \code{Inf}}
+\item{weight.upper}{Numeric: weights truncated at upper end at this weight, default is \code{Inf}. As with \code{weight.lower}, truncation affects only the weights used to fit the outcome model, not those reported in \code{weight.statistics} or the returned data.}
 
 \item{weighted}{Logical: whether or not to perform weighted analysis, default is \code{FALSE}}
 }

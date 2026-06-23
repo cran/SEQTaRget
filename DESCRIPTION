@@ -1,7 +1,7 @@
 Package: SEQTaRget
 Type: Package
 Title: Sequential Trial Emulation
-Version: 1.4.2
+Version: 1.4.3
 Authors@R: c(person(given = "Ryan",
                     family = "O'Dea",
                     role = c("aut", "cre"),
@@ -52,7 +52,7 @@ URL: https://causalinference.github.io/SEQTaRget/,
         https://github.com/CausalInference/SEQTaRget
 VignetteBuilder: knitr
 NeedsCompilation: no
-Packaged: 2026-05-21 07:34:24 UTC; ryanodea
+Packaged: 2026-06-23 14:18:07 UTC; runner
 Author: Ryan O'Dea [aut, cre] (ORCID: <https://orcid.org/0009-0000-0103-9546>),
   Alejandro Szmulewicz [aut] (ORCID:
     <https://orcid.org/0000-0002-2664-802X>),
@@ -64,4 +64,4 @@ Author: Ryan O'Dea [aut, cre] (ORCID: <https://orcid.org/0009-0000-0103-9546>),
     <https://ror.org/03vek6s52>)
 Maintainer: Ryan O'Dea <ryan.odea@psi.ch>
 Repository: CRAN
-Date/Publication: 2026-05-21 08:00:02 UTC
+Date/Publication: 2026-06-23 17:20:02 UTC

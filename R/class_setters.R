@@ -96,11 +96,14 @@ parameter.simplifier <- function(params) {
   
   if (!is.na(params@subgroup) && !params@subgroup %in% params@fixed) stop("subgroup not found in provided fixed cols")
   
-  if (params@survival.max > params@followup.max) {
+  # Resolve the Inf defaults before comparing, so that leaving survival.max at
+  # its Inf default while setting followup.max does not trigger the warning, and
+  # a finite survival.max is checked against the data-derived followup.max.
+  if (is.infinite(params@followup.max)) params@followup.max <- max(params@data[[params@time]])
+  if (!is.infinite(params@survival.max) && params@survival.max > params@followup.max) {
     warning("Maximum followup for survival curves cannot be greater than the maximum for followup")
     params@survival.max <- params@followup.max
   }
-  if (is.infinite(params@followup.max)) params@followup.max <- max(params@data[[params@time]])
   if (is.infinite(params@survival.max)) params@survival.max <- params@followup.max
 
   # Fail fast on out-of-range risk.times before any expensive computation. The
@@ -136,6 +139,14 @@ parameter.simplifier <- function(params) {
   if (params@method == "ITT" && params@weighted && !params@LTFU && is.na(params@visit)) {
     warning("Without LTFU or Visit, weighted ITT model is not supported, automatically changed to weighted = FALSE")
     params@weighted <- FALSE
+  }
+
+  if (params@weighted && params@method != "ITT" &&
+      !is.na(params@numerator) && !is.na(params@denominator) &&
+      identical(params@numerator, params@denominator)) {
+    warning("Numerator and denominator weight models use identical covariates ('", params@numerator,
+            "'); the stabilized weights will all equal 1 (i.e., no weighting). The denominator should ",
+            "typically include the time-varying confounders that the numerator omits - check for a typo in either or both of 'numerator' and 'denominator'.")
   }
   if (params@followup.class && params@followup.spline) stop("Followup cannot be both a class and a spline, please select one.")
   if (!params@plot.type %in% c("survival", "risk", "inc")) stop("Supported plot types are 'survival', 'risk', and 'inc' (in the case of censoring), please select one.")

@@ -29,15 +29,37 @@
 #' @examples
 #' \donttest{
 #' data <- SEQdata
-#' model <- SEQuential(data, id.col = "ID", 
-#'                           time.col = "time", 
-#'                           eligible.col = "eligible",
-#'                           treatment.col = "tx_init",
-#'                           outcome.col = "outcome",
-#'                           time_varying.cols = c("N", "L", "P"),
-#'                           fixed.cols = "sex",
-#'                           method = "ITT", 
-#'                           options = SEQopts())
+#'
+#' # Intention-to-treat (ITT) effect: subjects are assigned to the treatment
+#' # arm defined by their baseline treatment and followed regardless of any later
+#' # treatment changes, so no weighting is required.
+#' SEQuential(data, id.col = "ID",
+#'            time.col = "time",
+#'            eligible.col = "eligible",
+#'            treatment.col = "tx_init",
+#'            outcome.col = "outcome",
+#'            time_varying.cols = c("N", "L", "P"),
+#'            fixed.cols = "sex",
+#'            method = "ITT",
+#'            options = SEQopts())
+#'
+#' # Per-protocol effect via artificial censoring: subjects are censored when they
+#' # deviate from their assigned strategy, and inverse-probability-of-censoring
+#' # weights adjust for the resulting selection bias. The denominator models the
+#' # probability of remaining uncensored given the time-varying confounders, while
+#' # the numerator uses only the baseline covariates to stabilize the weights (so
+#' # the two formulas must differ - identical formulas give weights of 1).
+#' SEQuential(data, id.col = "ID",
+#'            time.col = "time",
+#'            eligible.col = "eligible",
+#'            treatment.col = "tx_init",
+#'            outcome.col = "outcome",
+#'            time_varying.cols = c("N", "L", "P"),
+#'            fixed.cols = "sex",
+#'            method = "censoring",
+#'            options = SEQopts(weighted = TRUE,
+#'                              numerator = "sex",
+#'                              denominator = "N + L + P + sex"))
 #' }
 #'
 #' @export
@@ -66,7 +88,6 @@ SEQuential <- function(data, id.col, time.col, eligible.col, treatment.col, outc
   }
   
   setDT(data)
-  setorderv(data, c(id.col, time.col))
   if (verbose) cat("\nFull dataset:", format(nrow(data), big.mark = ","), "observations,", ncol(data), "variables\n")
   time.start <- Sys.time()
 
@@ -112,18 +133,35 @@ SEQuential <- function(data, id.col, time.col, eligible.col, treatment.col, outc
   }
   
   # Data Checking ====================================
-  needed <- c(params@id, params@time, params@eligible, params@treatment, params@outcome, 
-              unlist(params@time_varying), unlist(params@fixed), 
-              params@cense, params@compevent, params@deviation.col, 
-              unlist(params@excused.cols), params@subgroup)
-  needed <- needed[!is.na(needed)]
-  
-  if (length(colnames(data)) > length(needed)) {
-    if (verbose) cat("\nNon-required columns provided, pruning for efficiency\n")
-    data <- data[, needed, with = FALSE]
-    if (verbose) cat("\nPruned\n") else warning("\nNon-required columns provided and pruned for efficiency\n")
+  needed <- c(params@id, params@time, params@eligible, params@treatment, params@outcome,
+              unlist(params@time_varying), unlist(params@fixed),
+              params@cense, params@cense.eligible, params@compevent, params@visit,
+              params@deviation.col, unlist(params@excused.cols), unlist(params@deviation.excused_cols),
+              unlist(params@weight.eligible_cols), params@subgroup)
+  needed <- unique(needed[!is.na(needed)])
+  missing.needed <- needed[!needed %in% names(data)]
+  if (length(missing.needed) > 0) stop("Column(s) referenced through options but missing from supplied data: ",
+                                       paste(missing.needed, collapse = ", "))
+  # Also retain columns referenced in user-supplied or default model formulas that
+  # already exist pre-expansion (formulas may also reference expansion-derived
+  # columns like followup, trial, or _bas counterparts, hence the intersect).
+  formula.cols <- formula_vars(c(params@covariates, params@numerator, params@denominator,
+                                 params@cense.numerator, params@cense.denominator,
+                                 params@visit.numerator, params@visit.denominator))
+  needed <- unique(c(needed, intersect(formula.cols, names(data))))
+
+  pruned <- setdiff(names(data), needed)
+  if (length(pruned) > 0) {
+    if (verbose) cat("\nNon-required columns provided, pruning for efficiency\n") else
+      warning("\nNon-required columns provided and pruned for efficiency\n")
   }
-  
+  # Subsetting always copies, so every in-place edit below (ordering, time repair,
+  # factor conversion, diagnostic columns) applies to SEQuential's own copy and
+  # never modifies the caller's data.table.
+  data <- data[, needed, with = FALSE]
+  setorderv(data, c(id.col, time.col))
+  if (length(pruned) > 0 && verbose) cat("\nPruned\n")
+
   if (nrow(data[!complete.cases(data)]) > 0) stop("Data contains NA values, please fix before modeling")
   if (!params@hazard) {
     outcome_vals <- unique(data[[params@outcome]])
@@ -168,10 +206,20 @@ SEQuential <- function(data, id.col, time.col, eligible.col, treatment.col, outc
     data[, (params@time) := seq(0L, .N - 1L), by = eval(params@id)]
     if (verbose) cat("\nRepaired\n") else warning("\nNon zero-indexed time identified, Repair attempted and succeeded\n")
   }
-  
-  # If max elig has been reached, remove future rows
-  data <- data[data[, .I[seq_len(max(which(get(eligible.col) == 1L), 0L))], by = c(id.col)]$V1]
-  
+
+  # Use the pruned/checked/repaired data for everything downstream (expansion and
+  # weight models). params@data captured the caller's original object at
+  # construction time, before any of the checks above were applied.
+  params@data <- data
+
+  # If max elig has been reached, remove future rows. This trim feeds the
+  # diagnostics below only (switch tables, verbose counts): rows after the last
+  # eligible row are deliberately kept in params@data because they contribute
+  # follow-up periods to trials enrolled earlier, and trials cannot start from
+  # them anyway (SEQexpand drops trials with an ineligible baseline).
+  keep_rows <- data[, .I[seq_len(max(which(get(eligible.col) == 1L), 0L))], by = c(id.col)]$V1
+  data <- data[keep_rows]
+
   # Expansion ==================================================
   if (params@verbose) cat("\nOriginal dataset (eligible subjects):", format(nrow(data), big.mark = ","), "observations,", ncol(data), "variables\n")
   if (params@verbose) cat("\nExpanding Data...\n")
@@ -248,27 +296,43 @@ SEQuential <- function(data, id.col, time.col, eligible.col, treatment.col, outc
       label <- subgroups[[i]]
       models <- lapply(analytic, function(x) x$model[[i]])
       hazard[[label]] <- internal.hazard(models, params, formula_cache)
+      outcome[[label]] <- lapply(models, function(x) clean_fastglm(x$model))
+      weights[[label]] <- lapply(analytic, function(x) x$weighted_stats)
     }
   }
   rm(analytic)
 
   outcome.unique  <- outcome.nonunique <- vector("list", n_subgroups)
-  if (n_subgroups > 0) names(outcome.unique) <- names(outcome.nonunique) <- subgroups
+  followup.unique <- followup.nonunique <- vector("list", n_subgroups)
+  compevent.unique <- compevent.nonunique <- if (!is.na(params@compevent)) vector("list", n_subgroups) else NA
+  if (n_subgroups > 0) {
+    names(outcome.unique) <- names(outcome.nonunique) <-
+      names(followup.unique) <- names(followup.nonunique) <- subgroups
+    if (!is.na(params@compevent))
+      names(compevent.unique) <- names(compevent.nonunique) <- subgroups
+  }
   filter <- sort(unique(data[[params@subgroup]]))
   for (i in seq_along(subgroups)) {
     label <- subgroups[[i]]
     outcome.unique[[label]] <- outcome.table(params, type = "unique", filter = filter[[i]])
     outcome.nonunique[[label]] <- outcome.table(params, type = "nonunique", filter = filter[[i]])
+    followup.unique[[label]] <- followup.table(params, type = "unique", filter = filter[[i]])
+    followup.nonunique[[label]] <- followup.table(params, type = "nonunique", filter = filter[[i]])
+    if (!is.na(params@compevent)) {
+      compevent.unique[[label]] <- compevent.table(params, type = "unique", filter = filter[[i]])
+      compevent.nonunique[[label]] <- compevent.table(params, type = "nonunique", filter = filter[[i]])
+    }
   }
-  
+
   # Output ======================================================
   info <- list(outcome.unique = outcome.unique,
                outcome.nonunique = outcome.nonunique,
+               followup.unique = followup.unique,
+               followup.nonunique = followup.nonunique,
                switch.unique = switch.unique,
                switch.nonunique = switch.nonunique,
-               compevent.unique = if (!is.na(params@compevent)) table(data[[params@compevent]]) else NA,
-               compevent.nonunique = if(!is.na(params@compevent)) table(params@DT[!is.na(get(params@outcome)), 
-                                                                                  ][[params@compevent]]) else NA)
+               compevent.unique = compevent.unique,
+               compevent.nonunique = compevent.nonunique)
   
   runtime <- format_time(round(as.numeric(difftime(Sys.time(), time.start, "secs")), 2))
   out <- prepare.output(params, WDT, outcome, weights, hazard, survival.data, survival.ce, risk, runtime, info)
