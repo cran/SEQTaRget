@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>End-of-Follow-up Outcomes</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">End-of-Follow-up Outcomes</h1>
+
+
+
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(SEQTaRget)</span></code></pre></div>
+<div id="what-this-is-for" class="section level2">
+<h2>What this is for</h2>
+<p>The rest of the <code>SEQTaRget</code> package estimates survival
+outcomes: a binary event that may occur at any point during follow-up,
+summarised through risks, survival curves or a hazard ratio.</p>
+<p>An end-of-follow-up outcome is different. It is measured once, at a
+single follow-up time chosen by the user, e.g., a biomarker at 12
+months, disease status at two years, a questionnaire score at the end of
+the trial. There is no time-to-event to model, and the quantity of
+interest is simply the average outcome in each treatment arm.</p>
+<p>The <code>SEQopts()</code> option <code>end_of_fup = TRUE</code>
+switches to that estimand. For each trial-period the outcome is read at
+the requested follow-up time and averaged within each baseline treatment
+arm, weighted by the period-trial-specific weight at the time the
+measurement was taken. For a binary outcome this is the weighted
+proportion in each arm; for a continuous outcome, the weighted mean.</p>
+<p>Because there is no outcome model, <code>end_of_fup</code> cannot be
+combined with <code>km.curves</code>, <code>hazard</code>,
+<code>compevent</code>, or the dose-response method.</p>
+</div>
+<div id="a-minimal-example" class="section level2">
+<h2>A minimal example</h2>
+<p><code>end_of_fup.time</code> is the follow-up time <code>k</code> at
+which the outcome is evaluated, counted in follow-up periods since trial
+enrollment (not calendar time).</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>options <span class="ot">&lt;-</span> <span class="fu">SEQopts</span>(<span class="at">end_of_fup =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>                   <span class="co"># evaluate the outcome 12 follow-up periods after enrollment</span></span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>                   <span class="at">end_of_fup.time =</span> <span class="dv">12</span>,</span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a>                   <span class="co"># &quot;binary&quot; reports a proportion, &quot;continuous&quot; a mean</span></span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a>                   <span class="at">end_of_fup.type =</span> <span class="st">&quot;binary&quot;</span>,</span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a>                   <span class="at">bootstrap =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a>                   <span class="co"># fixes the bootstrap resamples, so the intervals below are</span></span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a>                   <span class="co"># reproducible; without it each run draws a fresh seed</span></span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a>                   <span class="at">seed =</span> <span class="dv">1636</span>,</span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a>                   <span class="at">bootstrap.nboot =</span> <span class="dv">20</span>)</span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a></span>
+<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a>model <span class="ot">&lt;-</span> <span class="fu">SEQuential</span>(SEQdata, <span class="at">id.col =</span> <span class="st">&quot;ID&quot;</span>,</span>
+<span id="cb2-13"><a href="#cb2-13" tabindex="-1"></a>                             <span class="at">time.col =</span> <span class="st">&quot;time&quot;</span>,</span>
+<span id="cb2-14"><a href="#cb2-14" tabindex="-1"></a>                             <span class="at">eligible.col =</span> <span class="st">&quot;eligible&quot;</span>,</span>
+<span id="cb2-15"><a href="#cb2-15" tabindex="-1"></a>                             <span class="at">treatment.col =</span> <span class="st">&quot;tx_init&quot;</span>,</span>
+<span id="cb2-16"><a href="#cb2-16" tabindex="-1"></a>                             <span class="at">outcome.col =</span> <span class="st">&quot;outcome&quot;</span>,</span>
+<span id="cb2-17"><a href="#cb2-17" tabindex="-1"></a>                             <span class="at">time_varying.cols =</span> <span class="fu">c</span>(<span class="st">&quot;N&quot;</span>, <span class="st">&quot;L&quot;</span>, <span class="st">&quot;P&quot;</span>),</span>
+<span id="cb2-18"><a href="#cb2-18" tabindex="-1"></a>                             <span class="at">fixed.cols =</span> <span class="st">&quot;sex&quot;</span>,</span>
+<span id="cb2-19"><a href="#cb2-19" tabindex="-1"></a>                             <span class="at">method =</span> <span class="st">&quot;ITT&quot;</span>,</span>
+<span id="cb2-20"><a href="#cb2-20" tabindex="-1"></a>                             <span class="at">options =</span> options)</span>
+<span id="cb2-21"><a href="#cb2-21" tabindex="-1"></a></span>
+<span id="cb2-22"><a href="#cb2-22" tabindex="-1"></a><span class="fu">end_of_fup</span>(model)</span></code></pre></div>
+<p><code>end_of_fup()</code> returns, per subgroup, two tables:
+<code>estimates</code> gives the weighted proportion (or mean) in each
+arm with its bootstrap confidence interval, and an account of how much
+of the arm it rests on. <code>Trial-periods (Eligible)</code> is every
+trial-period that reached the follow-up time, and the next three
+partition it: <code>(Analysed)</code> contribute to the estimate,
+<code>(Censored)</code> were measured at some point but not within the
+window, and <code>(No measurement)</code> were never measured at all -
+so the three sum back to the eligible total. <code>% Censored</code>
+gives the censored share of that total. <code>Subjects</code> counts the
+distinct people behind the analysed trial-periods; one subject
+contributes several trial-periods and can be analysed in some and
+censored in others. <code>comparison</code> gives the pairwise
+between-arm contrast: the difference in proportions here, or the
+difference in means for a continuous outcome, with its standard error
+and confidence interval. For a binary outcome the ratio of proportions
+is reported alongside it, with an interval computed on the log scale and
+a <code>log(Ratio) SE</code> for inverse-variance pooling. Contrasts are
+paired by bootstrap iteration, so their intervals account for the
+correlation between arms.</p>
+</div>
+<div id="missing-measurements-and-the-time-window" class="section level2">
+<h2>Missing measurements and the time window</h2>
+<p>Outcomes measured at particular visits are rarely available for
+everyone at exactly time <code>k</code>. Encode “not measured at this
+time” as <code>NA</code> in the outcome column - <code>end_of_fup</code>
+is the one mode that accepts missing outcomes, precisely because
+missingness is meaningful here. Every other column must still be
+complete.</p>
+<p><code>end_of_fup.window</code> sets the half-width of a window used
+when a trial-period has no measurement at exactly <code>k</code>:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>options <span class="ot">&lt;-</span> <span class="fu">SEQopts</span>(<span class="at">end_of_fup =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>                   <span class="at">end_of_fup.time =</span> <span class="dv">12</span>,</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>                   <span class="co"># accept a measurement anywhere in [9, 15] when there is none at 12</span></span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>                   <span class="at">end_of_fup.window =</span> <span class="dv">3</span>,</span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a>                   <span class="at">bootstrap =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a>                   <span class="at">seed =</span> <span class="dv">1636</span>,</span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a>                   <span class="at">bootstrap.nboot =</span> <span class="dv">20</span>)</span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a></span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a>windowed <span class="ot">&lt;-</span> <span class="fu">SEQuential</span>(SEQdata, <span class="at">id.col =</span> <span class="st">&quot;ID&quot;</span>,</span>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a>                                <span class="at">time.col =</span> <span class="st">&quot;time&quot;</span>,</span>
+<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a>                                <span class="at">eligible.col =</span> <span class="st">&quot;eligible&quot;</span>,</span>
+<span id="cb3-12"><a href="#cb3-12" tabindex="-1"></a>                                <span class="at">treatment.col =</span> <span class="st">&quot;tx_init&quot;</span>,</span>
+<span id="cb3-13"><a href="#cb3-13" tabindex="-1"></a>                                <span class="at">outcome.col =</span> <span class="st">&quot;outcome&quot;</span>,</span>
+<span id="cb3-14"><a href="#cb3-14" tabindex="-1"></a>                                <span class="at">time_varying.cols =</span> <span class="fu">c</span>(<span class="st">&quot;N&quot;</span>, <span class="st">&quot;L&quot;</span>, <span class="st">&quot;P&quot;</span>),</span>
+<span id="cb3-15"><a href="#cb3-15" tabindex="-1"></a>                                <span class="at">fixed.cols =</span> <span class="st">&quot;sex&quot;</span>,</span>
+<span id="cb3-16"><a href="#cb3-16" tabindex="-1"></a>                                <span class="at">method =</span> <span class="st">&quot;ITT&quot;</span>,</span>
+<span id="cb3-17"><a href="#cb3-17" tabindex="-1"></a>                                <span class="at">options =</span> options)</span>
+<span id="cb3-18"><a href="#cb3-18" tabindex="-1"></a></span>
+<span id="cb3-19"><a href="#cb3-19" tabindex="-1"></a><span class="fu">end_of_fup</span>(windowed)[[<span class="dv">1</span>]]<span class="sc">$</span>estimates</span>
+<span id="cb3-20"><a href="#cb3-20" tabindex="-1"></a><span class="fu">end_of_fup</span>(windowed)[[<span class="dv">1</span>]]<span class="sc">$</span>comparison</span></code></pre></div>
+<p><code>comparison</code> is where the treatment effect lives:
+<code>Difference</code> is the difference in proportions between the two
+arms, and <code>Ratio</code> their ratio. Both directions of each arm
+pair are reported, so the row you want is the one whose <code>A_x</code>
+is your reference arm.</p>
+<p>The selection rule, applied to each trial-period independently,
+is:</p>
+<ol style="list-style-type: decimal">
+<li>If there is a measurement at exactly <code>k</code>, use it.</li>
+<li>Otherwise, use the measurement <em>nearest</em> to <code>k</code>
+within <code>[k - window, k + window]</code>. Where two measurements are
+equally far either side of <code>k</code>, the <em>later</em> one is
+taken, so that at least <code>k</code> of follow-up has elapsed.</li>
+<li>If there is no measurement anywhere in the window, the trial-period
+is <em>censored</em> - it contributes nothing to the average.</li>
+</ol>
+<p>The weight used is always the weight at the time the chosen
+measurement was taken, not the weight at <code>k</code>.</p>
+<p>A window is not free. Widening it recovers trial-periods that would
+otherwise be dropped, but the measurements it recovers are taken further
+from the time you actually care about, and the trial-periods it recovers
+are not a random subset - a trial-period with no measurement at
+<code>k</code> is often one whose follow-up ended early. Treat the
+window as a trade-off between precision and how literally the estimate
+answers “the outcome at time <code>k</code>”, and check how much of the
+estimate rests on it using the accounting table below.</p>
+</div>
+<div id="checking-what-contributed" class="section level2">
+<h2>Checking what contributed</h2>
+<p><code>diagnostics()</code> reports where every trial-period went.
+<code>eof.nonunique</code> counts trial-periods and
+<code>eof.unique</code> counts distinct subjects:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="fu">diagnostics</span>(windowed)<span class="sc">$</span>eof.nonunique</span></code></pre></div>
+<p>The four categories are mutually exclusive, so the trial-period
+counts partition <code>Eligible</code>:</p>
+<ul>
+<li><em>At k</em> - contributed, using a measurement at exactly
+<code>k</code>.</li>
+<li><em>In window</em> - contributed, having fallen back to the
+window.</li>
+<li><em>Excluded (outside window)</em> - measured at some point, but not
+within the window.</li>
+<li><em>Excluded (no measurement)</em> - never measured at any follow-up
+time. Under <code>method = &quot;censoring&quot;</code> this also picks up
+trial-periods artificially censored before any measurement was
+taken.</li>
+</ul>
+<p><code>At k</code> plus <code>In window</code> is exactly the number
+of trial-periods behind the estimate, so the two tables always
+reconcile. The subject counts in <code>eof.unique</code> need
+<em>not</em> sum to <code>Eligible</code>, because one subject can fall
+into different categories for different trials.</p>
+<p>If <code>In window</code> is large relative to <code>At k</code>, or
+<code>Excluded</code> dominates, the estimate is resting on much less -
+or much more indirect - data than the arm totals alone suggest.</p>
+</div>
+<div id="continuous-outcomes" class="section level2">
+<h2>Continuous outcomes</h2>
+<p>Set <code>end_of_fup.type = &quot;continuous&quot;</code> for an outcome that
+is not 0/1. The estimate becomes a weighted mean, reported in a
+<code>Mean</code> column rather than <code>Proportion</code>, and its
+confidence interval is not clamped to <code>[0, 1]</code>. The
+between-arm contrast is the difference in means; no ratio is reported,
+since a continuous outcome need not be bounded away from zero.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>data <span class="ot">&lt;-</span> data.table<span class="sc">::</span><span class="fu">copy</span>(SEQdata)</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">42</span>)</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>data[, biomarker <span class="sc">:=</span> <span class="dv">10</span> <span class="sc">+</span> <span class="dv">2</span> <span class="sc">*</span> <span class="fu">as.numeric</span>(<span class="fu">as.character</span>(tx_init)) <span class="sc">+</span> N <span class="sc">+</span> <span class="fu">rnorm</span>(.N)]</span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a></span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>continuous <span class="ot">&lt;-</span> <span class="fu">SEQuential</span>(data, <span class="at">id.col =</span> <span class="st">&quot;ID&quot;</span>,</span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a>                               <span class="at">time.col =</span> <span class="st">&quot;time&quot;</span>,</span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a>                               <span class="at">eligible.col =</span> <span class="st">&quot;eligible&quot;</span>,</span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a>                               <span class="at">treatment.col =</span> <span class="st">&quot;tx_init&quot;</span>,</span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a>                               <span class="at">outcome.col =</span> <span class="st">&quot;biomarker&quot;</span>,</span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a>                               <span class="at">time_varying.cols =</span> <span class="fu">c</span>(<span class="st">&quot;N&quot;</span>, <span class="st">&quot;L&quot;</span>, <span class="st">&quot;P&quot;</span>),</span>
+<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a>                               <span class="at">fixed.cols =</span> <span class="st">&quot;sex&quot;</span>,</span>
+<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a>                               <span class="at">method =</span> <span class="st">&quot;ITT&quot;</span>,</span>
+<span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a>                               <span class="at">options =</span> <span class="fu">SEQopts</span>(<span class="at">end_of_fup =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb5-14"><a href="#cb5-14" tabindex="-1"></a>                                                 <span class="at">end_of_fup.time =</span> <span class="dv">12</span>,</span>
+<span id="cb5-15"><a href="#cb5-15" tabindex="-1"></a>                                                 <span class="at">end_of_fup.type =</span> <span class="st">&quot;continuous&quot;</span>,</span>
+<span id="cb5-16"><a href="#cb5-16" tabindex="-1"></a>                                                 <span class="at">end_of_fup.window =</span> <span class="dv">3</span>,</span>
+<span id="cb5-17"><a href="#cb5-17" tabindex="-1"></a>                                                 <span class="at">bootstrap =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb5-18"><a href="#cb5-18" tabindex="-1"></a>                                                 <span class="at">seed =</span> <span class="dv">1636</span>,</span>
+<span id="cb5-19"><a href="#cb5-19" tabindex="-1"></a>                                                 <span class="at">bootstrap.nboot =</span> <span class="dv">20</span>))</span>
+<span id="cb5-20"><a href="#cb5-20" tabindex="-1"></a></span>
+<span id="cb5-21"><a href="#cb5-21" tabindex="-1"></a><span class="fu">end_of_fup</span>(continuous)[[<span class="dv">1</span>]]<span class="sc">$</span>estimates</span>
+<span id="cb5-22"><a href="#cb5-22" tabindex="-1"></a><span class="fu">end_of_fup</span>(continuous)[[<span class="dv">1</span>]]<span class="sc">$</span>comparison</span></code></pre></div>
+<p>Here <code>Difference</code> is the difference in means, and there is
+no <code>Ratio</code> column.</p>
+<p>Note that the usual outcome diagnostic tables count
+<code>outcome == 1</code> rows, which has no meaning for a continuous
+outcome, so they are reported as <code>NA</code>. In their place
+<code>diagnostics()</code> reports the N, mean and SD of the raw
+analysed measurements per arm in <code>eof.summary</code>; the follow-up
+and end-of-follow-up tables remain available.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="fu">diagnostics</span>(continuous)<span class="sc">$</span>eof.summary</span></code></pre></div>
+</div>
+<div id="per-protocol-effects" class="section level2">
+<h2>Per-protocol effects</h2>
+<p><code>end_of_fup</code> composes with weighting in the usual way, so
+a per-protocol end-of-follow-up effect is the censoring method with
+<code>weighted = TRUE</code>:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>perprotocol <span class="ot">&lt;-</span> <span class="fu">SEQuential</span>(SEQdata, <span class="at">id.col =</span> <span class="st">&quot;ID&quot;</span>,</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>                                   <span class="at">time.col =</span> <span class="st">&quot;time&quot;</span>,</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>                                   <span class="at">eligible.col =</span> <span class="st">&quot;eligible&quot;</span>,</span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>                                   <span class="at">treatment.col =</span> <span class="st">&quot;tx_init&quot;</span>,</span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a>                                   <span class="at">outcome.col =</span> <span class="st">&quot;outcome&quot;</span>,</span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a>                                   <span class="at">time_varying.cols =</span> <span class="fu">c</span>(<span class="st">&quot;N&quot;</span>, <span class="st">&quot;L&quot;</span>, <span class="st">&quot;P&quot;</span>),</span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a>                                   <span class="at">fixed.cols =</span> <span class="st">&quot;sex&quot;</span>,</span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a>                                   <span class="at">method =</span> <span class="st">&quot;censoring&quot;</span>,</span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a>                                   <span class="at">options =</span> <span class="fu">SEQopts</span>(<span class="at">weighted =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a>                                                     <span class="at">numerator =</span> <span class="st">&quot;sex&quot;</span>,</span>
+<span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a>                                                     <span class="at">denominator =</span> <span class="st">&quot;N + L + P + sex&quot;</span>,</span>
+<span id="cb7-12"><a href="#cb7-12" tabindex="-1"></a>                                                     <span class="at">end_of_fup =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb7-13"><a href="#cb7-13" tabindex="-1"></a>                                                     <span class="at">end_of_fup.time =</span> <span class="dv">12</span>,</span>
+<span id="cb7-14"><a href="#cb7-14" tabindex="-1"></a>                                                     <span class="at">end_of_fup.window =</span> <span class="dv">3</span>,</span>
+<span id="cb7-15"><a href="#cb7-15" tabindex="-1"></a>                                                     <span class="at">bootstrap =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb7-16"><a href="#cb7-16" tabindex="-1"></a>                                                     <span class="at">seed =</span> <span class="dv">1636</span>,</span>
+<span id="cb7-17"><a href="#cb7-17" tabindex="-1"></a>                                                     <span class="at">bootstrap.nboot =</span> <span class="dv">20</span>))</span>
+<span id="cb7-18"><a href="#cb7-18" tabindex="-1"></a></span>
+<span id="cb7-19"><a href="#cb7-19" tabindex="-1"></a><span class="fu">end_of_fup</span>(perprotocol)[[<span class="dv">1</span>]]<span class="sc">$</span>estimates</span>
+<span id="cb7-20"><a href="#cb7-20" tabindex="-1"></a><span class="fu">end_of_fup</span>(perprotocol)[[<span class="dv">1</span>]]<span class="sc">$</span>comparison</span></code></pre></div>
+<p>Subjects who deviate from their assigned strategy are artificially
+censored at the point of deviation, and their outcome is missing from
+then on. A trial-period that deviates before <code>k</code> therefore
+has no measurement to contribute and is excluded rather than carried
+forward - it appears under <code>Excluded (no measurement)</code> or
+<code>Excluded (outside window)</code> in the accounting table,
+depending on what it had measured earlier.</p>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

@@ -14,6 +14,7 @@ data.table::setDTthreads(2)
 #                    km.curves = TRUE,
 #                    # tells SEQuential to bootstrap
 #                    bootstrap = TRUE,
+#                    seed = 1636,
 #                    # tells SEQuential to run bootstraps 5 times
 #                    bootstrap.nboot = 5)
 # 
@@ -36,6 +37,7 @@ data.table::setDTthreads(2)
 ## -----------------------------------------------------------------------------
 # options <- SEQopts(km.curves = TRUE,
 #                    bootstrap = TRUE,
+#                    seed = 1636,
 #                    bootstrap.nboot = 5,
 #                    # tells SEQuential to expect LTFU as the censoring column
 #                    cense = "LTFU",
@@ -62,6 +64,7 @@ data.table::setDTthreads(2)
 ## -----------------------------------------------------------------------------
 # options <- SEQopts(km.curves = TRUE,
 #                    bootstrap = TRUE,
+#                    seed = 1636,
 #                    bootstrap.nboot = 5,
 #                    # Using LTFU as our competing event
 #                    compevent = "LTFU")
@@ -88,6 +91,7 @@ data.table::setDTthreads(2)
 #                    # set hazard to TRUE for hazard ratio creation
 #                    hazard = TRUE,
 #                    bootstrap = TRUE,
+#                    seed = 1636,
 #                    bootstrap.nboot = 5,
 #                    compevent = "LTFU")
 # 
@@ -108,6 +112,7 @@ data.table::setDTthreads(2)
 ## -----------------------------------------------------------------------------
 # options <- SEQopts(km.curves = TRUE,
 #                    bootstrap = TRUE,
+#                    seed = 1636,
 #                    bootstrap.nboot = 5,
 #                    compevent = "LTFU",
 #                    # define the subgroup
