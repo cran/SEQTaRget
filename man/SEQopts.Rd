@@ -70,6 +70,8 @@ SEQopts(
   weight.lag_condition = TRUE,
   weight.p99 = FALSE,
   weight.preexpansion = TRUE,
+  weight.spline = FALSE,
+  weight.spline.df = 4L,
   weight.upper = Inf,
   weighted = FALSE
 )
@@ -109,7 +111,7 @@ SEQopts(
 
 \item{deviation.excused}{Logical: whether deviations should be excused by \code{deviation.excused_cols}, default is \code{FALSE}}
 
-\item{deviation.excused_cols}{Character list: excused columns for deviation switches}
+\item{deviation.excused_cols}{Character list: excused columns for deviation switches, one per \code{treat.level} in the same order; column i excuses deviations by people following \code{treat.level[[i]]}}
 
 \item{end_of_fup}{Logical: estimate an end-of-follow-up outcome - one measured at a single follow-up time rather than as a time-to-event - instead of fitting a survival outcome model, default is \code{FALSE}. The estimate is the weighted average of the outcome within each baseline treatment arm, weighted by the period-trial-specific weight at the time the outcome is taken. Incompatible with \code{km.curves} and \code{hazard}}
 
@@ -121,7 +123,7 @@ SEQopts(
 
 \item{excused}{Logical: in the case of censoring, whether there is an excused condition, default is \code{FALSE}}
 
-\item{excused.cols}{List: list of column names for treatment switch excuses - should be the same length, and ordered the same as \code{treat.level}}
+\item{excused.cols}{List: column names for treatment switch excuses, one per \code{treat.level} in the same order; column i excuses a switch away from \code{treat.level[[i]]} (e.g. \code{excusedZero = 1} excuses a switch from 0 to 1)}
 
 \item{expand.only}{Logical: if \code{TRUE}, \code{\link[=SEQuential]{SEQuential()}} returns the expanded \code{data.table} immediately after expansion and skips weighting, outcome modelling and survival/risk steps. Useful when you only need the expanded dataset (e.g. to inspect or store separately). Default is \code{FALSE}}
 
@@ -157,7 +159,7 @@ SEQopts(
 
 \item{numerator}{String or character vector: numerator covariates to the right hand side of a formula object. A single string fits the same model in every treatment arm. A vector with one formula per \code{treat.level} (in \code{treat.level} order) fits a separate numerator model, with its own covariates, in each arm; this is only supported for post-expansion weights (\code{weight.preexpansion = FALSE})}
 
-\item{parallel}{Logical: define if the SEQuential process is run in parallel, default is \code{FALSE}}
+\item{parallel}{Logical: define if the SEQuential process is run in parallel, default is \code{FALSE}. Only the bootstrap resamples run in parallel, so this has no effect unless \code{bootstrap = TRUE}; the previous \code{future} plan is restored on exit}
 
 \item{parglm.control}{A control object from \code{\link[parglm:parglm.control]{parglm::parglm.control()}} to pass to \code{parglm::parglm.fit()}. Only used when \code{glm.package = "parglm"}. Defaults to \code{parglm::parglm.control(method = "FAST")}. If you encounter a \verb{chol(): decomposition failed} error (e.g. with near-singular model matrices on large datasets), pass \code{parglm.control = parglm::parglm.control(method = "LAPACK")} to use the more numerically stable QR decomposition instead, or switch to using the fastglm backend.}
 
@@ -204,6 +206,10 @@ SEQopts(
 \item{weight.p99}{Logical: forces weight truncation at 1st and 99th percentile weights, will override provided \code{weight.upper} and \code{weight.lower}. The percentiles are taken from the untruncated weight distribution (as reported in \code{weight.statistics}), and as with \code{weight.lower}/\code{weight.upper} the truncation affects only the weights used to fit the outcome model.}
 
 \item{weight.preexpansion}{Logical: whether weighting should be done on pre-expanded data, default \code{TRUE}}
+
+\item{weight.spline}{Logical: model time in the default weight models with a natural cubic spline (\code{splines::ns()}) instead of a quadratic, default is \code{FALSE}. This makes the baseline hazard of treatment (and of censoring, for the \code{cense} and \code{visit} models) a flexible function of time rather than one that can only rise or flatten off. The terms replaced are \code{trial}/\code{trial_sq} and \code{followup}/\code{followup_sq} when \code{weight.preexpansion = FALSE}, and the time column and its square when \code{weight.preexpansion = TRUE}. Ignored for weight models whose formula is supplied through \code{numerator}, \code{denominator}, \code{cense.numerator}, \code{cense.denominator}, \code{visit.numerator} or \code{visit.denominator} - write \code{ns()} terms into those formulas directly for finer control (e.g. a spline in \code{followup} only). Knots of any \code{ns(x, df = N)} term are fixed from the full data before fitting, so the basis is the same at fit and prediction time and across bootstrap resamples}
+
+\item{weight.spline.df}{Integer: degrees of freedom passed to \code{splines::ns()} when \code{weight.spline = TRUE}. With \code{df = k}, \code{ns()} places \code{k - 1} interior knots at quantiles of the term. Must be \verb{>= 1}; \code{df = 1} is equivalent to a linear term and is generally not what you want. Default is \code{4} (3 interior knots)}
 
 \item{weight.upper}{Numeric: weights truncated at upper end at this weight, default is \code{Inf}. As with \code{weight.lower}, truncation affects only the weights used to fit the outcome model, not those reported in \code{weight.statistics} or the returned data.}
 

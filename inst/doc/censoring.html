@@ -407,8 +407,8 @@ truncation, excused conditions for initiators and non-initiators
 <span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>                   <span class="at">weight.preexpansion =</span> <span class="cn">TRUE</span>,</span>
 <span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a>                   <span class="co"># tells SEQuential to run a dynamic intervention</span></span>
 <span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a>                   <span class="at">excused =</span> <span class="cn">TRUE</span>,                               </span>
-<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a>                   <span class="co"># tells SEQuential to use columns excusedOne and </span></span>
-<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a>                   <span class="co"># excusedZero as excused conditions for treatment switches</span></span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a>                   <span class="co"># excusedZero excuses switches from treatment 0 to 1,</span></span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a>                   <span class="co"># excusedOne switches from 1 to 0</span></span>
 <span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a>                   <span class="at">excused.cols =</span> <span class="fu">c</span>(<span class="st">&quot;excusedZero&quot;</span>, <span class="st">&quot;excusedOne&quot;</span>), </span>
 <span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a>                   <span class="co"># tells SEQuential to expect treatment levels 0, 1</span></span>
 <span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a>                   <span class="co"># (mapping to the same positions as the list in excused.cols)</span></span>
@@ -429,86 +429,150 @@ truncation, excused conditions for initiators and non-initiators
 <span id="cb4-25"><a href="#cb4-25" tabindex="-1"></a><span class="fu">risk_data</span>(model)</span>
 <span id="cb4-26"><a href="#cb4-26" tabindex="-1"></a><span class="fu">risk_comparison</span>(model)</span></code></pre></div>
 </div>
+<div id="per-protocol-censoring-a-flexible-baseline-hazard-in-the-weight-models" class="section level2">
+<h2>Per-protocol, censoring, a flexible baseline hazard in the weight
+models</h2>
+<p>By default the weight models are quadratic in time:
+<code>followup</code>, <code>followup_sq</code>, <code>trial</code> and
+<code>trial_sq</code> when <code>weight.preexpansion = FALSE</code>, and
+the time column and its square when
+<code>weight.preexpansion = TRUE</code>. A quadratic only lets the
+hazard of treatment rise or flatten off, which can fit poorly when the
+cumulative incidence of treatment moves through several phases over
+follow-up. <code>weight.spline = TRUE</code> replaces each of those
+quadratics with a natural cubic spline basis
+(<code>splines::ns()</code>) with <code>weight.spline.df</code> degrees
+of freedom, letting the baseline hazard take a flexible shape over time.
+This applies to the treatment weight models and, when <code>cense</code>
+or <code>visit</code> is set, to those models too.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>options <span class="ot">&lt;-</span> <span class="fu">SEQopts</span>(<span class="at">km.curves =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>                   <span class="at">weighted =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>                   <span class="at">weight.preexpansion =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>                   <span class="co"># model time in the weight models as a natural cubic spline</span></span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>                   <span class="at">weight.spline =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a>                   <span class="co"># 4 degrees of freedom, i.e. 3 interior knots at quantiles</span></span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a>                   <span class="at">weight.spline.df =</span> <span class="dv">4</span><span class="dt">L</span>)</span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a></span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a>data <span class="ot">&lt;-</span> SEQdata</span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a>model <span class="ot">&lt;-</span> <span class="fu">SEQuential</span>(data,</span>
+<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a>                    <span class="at">id.col =</span> <span class="st">&quot;ID&quot;</span>,</span>
+<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a>                    <span class="at">time.col =</span> <span class="st">&quot;time&quot;</span>,</span>
+<span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a>                    <span class="at">eligible.col =</span> <span class="st">&quot;eligible&quot;</span>,</span>
+<span id="cb5-14"><a href="#cb5-14" tabindex="-1"></a>                    <span class="at">treatment.col =</span> <span class="st">&quot;tx_init&quot;</span>,</span>
+<span id="cb5-15"><a href="#cb5-15" tabindex="-1"></a>                    <span class="at">outcome.col =</span> <span class="st">&quot;outcome&quot;</span>,</span>
+<span id="cb5-16"><a href="#cb5-16" tabindex="-1"></a>                    <span class="at">time_varying.cols =</span> <span class="fu">c</span>(<span class="st">&quot;N&quot;</span>, <span class="st">&quot;L&quot;</span>, <span class="st">&quot;P&quot;</span>),</span>
+<span id="cb5-17"><a href="#cb5-17" tabindex="-1"></a>                    <span class="at">fixed.cols =</span> <span class="st">&quot;sex&quot;</span>,</span>
+<span id="cb5-18"><a href="#cb5-18" tabindex="-1"></a>                    <span class="at">method =</span> <span class="st">&quot;censoring&quot;</span>,</span>
+<span id="cb5-19"><a href="#cb5-19" tabindex="-1"></a>                    <span class="at">options =</span> options)</span>
+<span id="cb5-20"><a href="#cb5-20" tabindex="-1"></a></span>
+<span id="cb5-21"><a href="#cb5-21" tabindex="-1"></a><span class="co"># the weight model formulas, with the spline knots fixed from the data</span></span>
+<span id="cb5-22"><a href="#cb5-22" tabindex="-1"></a><span class="fu">covariates</span>(model)</span></code></pre></div>
+<p>For finer control - a spline in <code>followup</code> but not
+<code>trial</code>, a different number of knots per term, or a spline in
+a time-varying confounder - write the <code>ns()</code> terms into
+<code>numerator</code> and <code>denominator</code> yourself. Any
+<code>ns(x, df = N)</code> term in a model formula has its knots fixed
+from the data the model is fit on before fitting, so the basis is the
+same when the model is fit and when it is used to predict the weights,
+and is held constant across bootstrap resamples.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>options <span class="ot">&lt;-</span> <span class="fu">SEQopts</span>(<span class="at">weighted =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>                   <span class="at">weight.preexpansion =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>                   <span class="at">numerator =</span> <span class="st">&quot;sex+N_bas+L_bas+P_bas+ns(followup, df = 5)+trial+trial_sq&quot;</span>,</span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>                   <span class="at">denominator =</span> <span class="st">&quot;sex+N+L+P+N_bas+L_bas+P_bas+ns(followup, df = 5)+trial+trial_sq&quot;</span>)</span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a></span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a>model <span class="ot">&lt;-</span> <span class="fu">SEQuential</span>(data,</span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a>                    <span class="at">id.col =</span> <span class="st">&quot;ID&quot;</span>,</span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a>                    <span class="at">time.col =</span> <span class="st">&quot;time&quot;</span>,</span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a>                    <span class="at">eligible.col =</span> <span class="st">&quot;eligible&quot;</span>,</span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a>                    <span class="at">treatment.col =</span> <span class="st">&quot;tx_init&quot;</span>,</span>
+<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a>                    <span class="at">outcome.col =</span> <span class="st">&quot;outcome&quot;</span>,</span>
+<span id="cb6-12"><a href="#cb6-12" tabindex="-1"></a>                    <span class="at">time_varying.cols =</span> <span class="fu">c</span>(<span class="st">&quot;N&quot;</span>, <span class="st">&quot;L&quot;</span>, <span class="st">&quot;P&quot;</span>),</span>
+<span id="cb6-13"><a href="#cb6-13" tabindex="-1"></a>                    <span class="at">fixed.cols =</span> <span class="st">&quot;sex&quot;</span>,</span>
+<span id="cb6-14"><a href="#cb6-14" tabindex="-1"></a>                    <span class="at">method =</span> <span class="st">&quot;censoring&quot;</span>,</span>
+<span id="cb6-15"><a href="#cb6-15" tabindex="-1"></a>                    <span class="at">options =</span> options)</span>
+<span id="cb6-16"><a href="#cb6-16" tabindex="-1"></a></span>
+<span id="cb6-17"><a href="#cb6-17" tabindex="-1"></a><span class="fu">covariates</span>(model)</span></code></pre></div>
+</div>
 <div id="per-protocol-censoring-weights-in-post-expanded-data-and-no-truncation-excused-conditions-for-initiators-and-non-initiators-i.e.-dynamic-interventions" class="section level2">
 <h2>Per-protocol, censoring, weights in post-expanded data and no
 truncation, excused conditions for initiators and non-initiators
 (i.e. dynamic interventions)</h2>
-<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>options <span class="ot">&lt;-</span> <span class="fu">SEQopts</span>(<span class="at">km.curves =</span> <span class="cn">TRUE</span>,</span>
-<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>                   <span class="at">weighted =</span> <span class="cn">TRUE</span>,</span>
-<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>                   <span class="at">weight.preexpansion =</span> <span class="cn">FALSE</span>,</span>
-<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>                   <span class="at">excused =</span> <span class="cn">TRUE</span>,                               </span>
-<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>                   <span class="at">excused.cols =</span> <span class="fu">c</span>(<span class="st">&quot;excusedZero&quot;</span>, <span class="st">&quot;excusedOne&quot;</span>), </span>
-<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a>                   <span class="at">treat.level =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>),</span>
-<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a>                   <span class="at">weight.p99 =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a>data <span class="ot">&lt;-</span> SEQdata                                </span>
-<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a>model <span class="ot">&lt;-</span> <span class="fu">SEQuential</span>(data, </span>
-<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a>                    <span class="at">id.col =</span> <span class="st">&quot;ID&quot;</span>,</span>
-<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a>                    <span class="at">time.col =</span> <span class="st">&quot;time&quot;</span>,</span>
-<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a>                    <span class="at">eligible.col =</span> <span class="st">&quot;eligible&quot;</span>,</span>
-<span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a>                    <span class="at">treatment.col =</span> <span class="st">&quot;tx_init&quot;</span>,</span>
-<span id="cb5-14"><a href="#cb5-14" tabindex="-1"></a>                    <span class="at">outcome.col =</span> <span class="st">&quot;outcome&quot;</span>,</span>
-<span id="cb5-15"><a href="#cb5-15" tabindex="-1"></a>                    <span class="at">time_varying.cols =</span> <span class="fu">c</span>(<span class="st">&quot;N&quot;</span>, <span class="st">&quot;L&quot;</span>, <span class="st">&quot;P&quot;</span>),</span>
-<span id="cb5-16"><a href="#cb5-16" tabindex="-1"></a>                    <span class="at">fixed.cols =</span> <span class="st">&quot;sex&quot;</span>,</span>
-<span id="cb5-17"><a href="#cb5-17" tabindex="-1"></a>                    <span class="at">method =</span> <span class="st">&quot;censoring&quot;</span>,</span>
-<span id="cb5-18"><a href="#cb5-18" tabindex="-1"></a>                    <span class="at">options =</span> options)</span>
-<span id="cb5-19"><a href="#cb5-19" tabindex="-1"></a></span>
-<span id="cb5-20"><a href="#cb5-20" tabindex="-1"></a><span class="fu">km_curve</span>(model, <span class="at">plot.type =</span> <span class="st">&quot;risk&quot;</span>)</span>
-<span id="cb5-21"><a href="#cb5-21" tabindex="-1"></a><span class="fu">risk_data</span>(model)</span>
-<span id="cb5-22"><a href="#cb5-22" tabindex="-1"></a><span class="fu">risk_comparison</span>(model)</span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>options <span class="ot">&lt;-</span> <span class="fu">SEQopts</span>(<span class="at">km.curves =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>                   <span class="at">weighted =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>                   <span class="at">weight.preexpansion =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>                   <span class="at">excused =</span> <span class="cn">TRUE</span>,                               </span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a>                   <span class="at">excused.cols =</span> <span class="fu">c</span>(<span class="st">&quot;excusedZero&quot;</span>, <span class="st">&quot;excusedOne&quot;</span>), </span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a>                   <span class="at">treat.level =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>),</span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a>                   <span class="at">weight.p99 =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a>data <span class="ot">&lt;-</span> SEQdata                                </span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a>model <span class="ot">&lt;-</span> <span class="fu">SEQuential</span>(data, </span>
+<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a>                    <span class="at">id.col =</span> <span class="st">&quot;ID&quot;</span>,</span>
+<span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a>                    <span class="at">time.col =</span> <span class="st">&quot;time&quot;</span>,</span>
+<span id="cb7-12"><a href="#cb7-12" tabindex="-1"></a>                    <span class="at">eligible.col =</span> <span class="st">&quot;eligible&quot;</span>,</span>
+<span id="cb7-13"><a href="#cb7-13" tabindex="-1"></a>                    <span class="at">treatment.col =</span> <span class="st">&quot;tx_init&quot;</span>,</span>
+<span id="cb7-14"><a href="#cb7-14" tabindex="-1"></a>                    <span class="at">outcome.col =</span> <span class="st">&quot;outcome&quot;</span>,</span>
+<span id="cb7-15"><a href="#cb7-15" tabindex="-1"></a>                    <span class="at">time_varying.cols =</span> <span class="fu">c</span>(<span class="st">&quot;N&quot;</span>, <span class="st">&quot;L&quot;</span>, <span class="st">&quot;P&quot;</span>),</span>
+<span id="cb7-16"><a href="#cb7-16" tabindex="-1"></a>                    <span class="at">fixed.cols =</span> <span class="st">&quot;sex&quot;</span>,</span>
+<span id="cb7-17"><a href="#cb7-17" tabindex="-1"></a>                    <span class="at">method =</span> <span class="st">&quot;censoring&quot;</span>,</span>
+<span id="cb7-18"><a href="#cb7-18" tabindex="-1"></a>                    <span class="at">options =</span> options)</span>
+<span id="cb7-19"><a href="#cb7-19" tabindex="-1"></a></span>
+<span id="cb7-20"><a href="#cb7-20" tabindex="-1"></a><span class="fu">km_curve</span>(model, <span class="at">plot.type =</span> <span class="st">&quot;risk&quot;</span>)</span>
+<span id="cb7-21"><a href="#cb7-21" tabindex="-1"></a><span class="fu">risk_data</span>(model)</span>
+<span id="cb7-22"><a href="#cb7-22" tabindex="-1"></a><span class="fu">risk_comparison</span>(model)</span></code></pre></div>
 </div>
 <div id="per-protocol-censoring-weights-in-post-expanded-data-and-no-truncation-excused-conditions-for-initiators-and-non-initiators-i.e.-dynamic-interventions-and-a-competing-event" class="section level2">
 <h2>Per-protocol, censoring, weights in post-expanded data and no
 truncation, excused conditions for initiators and non-initiators
 (i.e. dynamic interventions) and a competing event</h2>
-<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>options <span class="ot">&lt;-</span> <span class="fu">SEQopts</span>(<span class="at">km.curves =</span> <span class="cn">TRUE</span>,</span>
-<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>                   <span class="at">weighted =</span> <span class="cn">TRUE</span>,</span>
-<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>                   <span class="at">weight.preexpansion =</span> <span class="cn">FALSE</span>,</span>
-<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>                   <span class="at">excused =</span> <span class="cn">TRUE</span>,                               </span>
-<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a>                   <span class="at">excused.cols =</span> <span class="fu">c</span>(<span class="st">&quot;excusedZero&quot;</span>, <span class="st">&quot;excusedOne&quot;</span>), </span>
-<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a>                   <span class="at">treat.level =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>),</span>
-<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a>                   <span class="co"># add a competing event</span></span>
-<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a>                   <span class="at">compevent =</span> <span class="st">&quot;LTFU&quot;</span>)</span>
-<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a></span>
-<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a>data <span class="ot">&lt;-</span> SEQdata.LTFU                                </span>
-<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a>model <span class="ot">&lt;-</span> <span class="fu">SEQuential</span>(data, </span>
-<span id="cb6-12"><a href="#cb6-12" tabindex="-1"></a>                    <span class="at">id.col =</span> <span class="st">&quot;ID&quot;</span>,</span>
-<span id="cb6-13"><a href="#cb6-13" tabindex="-1"></a>                    <span class="at">time.col =</span> <span class="st">&quot;time&quot;</span>,</span>
-<span id="cb6-14"><a href="#cb6-14" tabindex="-1"></a>                    <span class="at">eligible.col =</span> <span class="st">&quot;eligible&quot;</span>,</span>
-<span id="cb6-15"><a href="#cb6-15" tabindex="-1"></a>                    <span class="at">treatment.col =</span> <span class="st">&quot;tx_init&quot;</span>,</span>
-<span id="cb6-16"><a href="#cb6-16" tabindex="-1"></a>                    <span class="at">outcome.col =</span> <span class="st">&quot;outcome&quot;</span>,</span>
-<span id="cb6-17"><a href="#cb6-17" tabindex="-1"></a>                    <span class="at">time_varying.cols =</span> <span class="fu">c</span>(<span class="st">&quot;N&quot;</span>, <span class="st">&quot;L&quot;</span>, <span class="st">&quot;P&quot;</span>),</span>
-<span id="cb6-18"><a href="#cb6-18" tabindex="-1"></a>                    <span class="at">fixed.cols =</span> <span class="st">&quot;sex&quot;</span>,</span>
-<span id="cb6-19"><a href="#cb6-19" tabindex="-1"></a>                    <span class="at">method =</span> <span class="st">&quot;censoring&quot;</span>,</span>
-<span id="cb6-20"><a href="#cb6-20" tabindex="-1"></a>                    <span class="at">options =</span> options)</span>
-<span id="cb6-21"><a href="#cb6-21" tabindex="-1"></a></span>
-<span id="cb6-22"><a href="#cb6-22" tabindex="-1"></a><span class="fu">km_curve</span>(model, <span class="at">plot.type =</span> <span class="st">&quot;risk&quot;</span>)</span>
-<span id="cb6-23"><a href="#cb6-23" tabindex="-1"></a><span class="fu">risk_data</span>(model)</span>
-<span id="cb6-24"><a href="#cb6-24" tabindex="-1"></a><span class="fu">risk_comparison</span>(model)</span></code></pre></div>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>options <span class="ot">&lt;-</span> <span class="fu">SEQopts</span>(<span class="at">km.curves =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>                   <span class="at">weighted =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>                   <span class="at">weight.preexpansion =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a>                   <span class="at">excused =</span> <span class="cn">TRUE</span>,                               </span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a>                   <span class="at">excused.cols =</span> <span class="fu">c</span>(<span class="st">&quot;excusedZero&quot;</span>, <span class="st">&quot;excusedOne&quot;</span>), </span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a>                   <span class="at">treat.level =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>),</span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a>                   <span class="co"># add a competing event</span></span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a>                   <span class="at">compevent =</span> <span class="st">&quot;LTFU&quot;</span>)</span>
+<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a></span>
+<span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a>data <span class="ot">&lt;-</span> SEQdata.LTFU                                </span>
+<span id="cb8-11"><a href="#cb8-11" tabindex="-1"></a>model <span class="ot">&lt;-</span> <span class="fu">SEQuential</span>(data, </span>
+<span id="cb8-12"><a href="#cb8-12" tabindex="-1"></a>                    <span class="at">id.col =</span> <span class="st">&quot;ID&quot;</span>,</span>
+<span id="cb8-13"><a href="#cb8-13" tabindex="-1"></a>                    <span class="at">time.col =</span> <span class="st">&quot;time&quot;</span>,</span>
+<span id="cb8-14"><a href="#cb8-14" tabindex="-1"></a>                    <span class="at">eligible.col =</span> <span class="st">&quot;eligible&quot;</span>,</span>
+<span id="cb8-15"><a href="#cb8-15" tabindex="-1"></a>                    <span class="at">treatment.col =</span> <span class="st">&quot;tx_init&quot;</span>,</span>
+<span id="cb8-16"><a href="#cb8-16" tabindex="-1"></a>                    <span class="at">outcome.col =</span> <span class="st">&quot;outcome&quot;</span>,</span>
+<span id="cb8-17"><a href="#cb8-17" tabindex="-1"></a>                    <span class="at">time_varying.cols =</span> <span class="fu">c</span>(<span class="st">&quot;N&quot;</span>, <span class="st">&quot;L&quot;</span>, <span class="st">&quot;P&quot;</span>),</span>
+<span id="cb8-18"><a href="#cb8-18" tabindex="-1"></a>                    <span class="at">fixed.cols =</span> <span class="st">&quot;sex&quot;</span>,</span>
+<span id="cb8-19"><a href="#cb8-19" tabindex="-1"></a>                    <span class="at">method =</span> <span class="st">&quot;censoring&quot;</span>,</span>
+<span id="cb8-20"><a href="#cb8-20" tabindex="-1"></a>                    <span class="at">options =</span> options)</span>
+<span id="cb8-21"><a href="#cb8-21" tabindex="-1"></a></span>
+<span id="cb8-22"><a href="#cb8-22" tabindex="-1"></a><span class="fu">km_curve</span>(model, <span class="at">plot.type =</span> <span class="st">&quot;risk&quot;</span>)</span>
+<span id="cb8-23"><a href="#cb8-23" tabindex="-1"></a><span class="fu">risk_data</span>(model)</span>
+<span id="cb8-24"><a href="#cb8-24" tabindex="-1"></a><span class="fu">risk_comparison</span>(model)</span></code></pre></div>
 </div>
 <div id="per-protocol-censoring-weights-in-post-expanded-data-and-no-truncation-excused-conditions-for-initiators-and-non-initiators-i.e.-dynamic-interventions-and-hazard-ratio" class="section level2">
 <h2>Per-protocol, censoring, weights in post-expanded data and no
 truncation, excused conditions for initiators and non-initiators
 (i.e. dynamic interventions) and hazard ratio</h2>
-<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>options <span class="ot">&lt;-</span> <span class="fu">SEQopts</span>(<span class="co"># tell SEQuential to run hazard ratios</span></span>
-<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>                   <span class="at">hazard =</span> <span class="cn">TRUE</span>,</span>
-<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>                   <span class="at">weighted =</span> <span class="cn">TRUE</span>,</span>
-<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>                   <span class="at">weight.preexpansion =</span> <span class="cn">FALSE</span>,</span>
-<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a>                   <span class="at">excused =</span> <span class="cn">TRUE</span>,                               </span>
-<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a>                   <span class="at">excused.cols =</span> <span class="fu">c</span>(<span class="st">&quot;excusedZero&quot;</span>, <span class="st">&quot;excusedOne&quot;</span>),</span>
-<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a>                   <span class="at">weight.p99 =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a></span>
-<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a>data <span class="ot">&lt;-</span> SEQdata                              </span>
-<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a>model <span class="ot">&lt;-</span> <span class="fu">SEQuential</span>(data,</span>
-<span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a>                    <span class="at">id.col =</span> <span class="st">&quot;ID&quot;</span>,</span>
-<span id="cb7-12"><a href="#cb7-12" tabindex="-1"></a>                    <span class="at">time.col =</span> <span class="st">&quot;time&quot;</span>,</span>
-<span id="cb7-13"><a href="#cb7-13" tabindex="-1"></a>                    <span class="at">eligible.col =</span> <span class="st">&quot;eligible&quot;</span>,</span>
-<span id="cb7-14"><a href="#cb7-14" tabindex="-1"></a>                    <span class="at">treatment.col =</span> <span class="st">&quot;tx_init&quot;</span>,</span>
-<span id="cb7-15"><a href="#cb7-15" tabindex="-1"></a>                    <span class="at">outcome.col =</span> <span class="st">&quot;outcome&quot;</span>,</span>
-<span id="cb7-16"><a href="#cb7-16" tabindex="-1"></a>                    <span class="at">time_varying.cols =</span> <span class="fu">c</span>(<span class="st">&quot;N&quot;</span>, <span class="st">&quot;L&quot;</span>, <span class="st">&quot;P&quot;</span>),</span>
-<span id="cb7-17"><a href="#cb7-17" tabindex="-1"></a>                    <span class="at">fixed.cols =</span> <span class="st">&quot;sex&quot;</span>,</span>
-<span id="cb7-18"><a href="#cb7-18" tabindex="-1"></a>                    <span class="at">method =</span> <span class="st">&quot;censoring&quot;</span>,</span>
-<span id="cb7-19"><a href="#cb7-19" tabindex="-1"></a>                    <span class="at">options =</span> options)</span>
-<span id="cb7-20"><a href="#cb7-20" tabindex="-1"></a><span class="fu">hazard_ratio</span>(model)</span></code></pre></div>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a>options <span class="ot">&lt;-</span> <span class="fu">SEQopts</span>(<span class="co"># tell SEQuential to run hazard ratios</span></span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>                   <span class="at">hazard =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a>                   <span class="at">weighted =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a>                   <span class="at">weight.preexpansion =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a>                   <span class="at">excused =</span> <span class="cn">TRUE</span>,                               </span>
+<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a>                   <span class="at">excused.cols =</span> <span class="fu">c</span>(<span class="st">&quot;excusedZero&quot;</span>, <span class="st">&quot;excusedOne&quot;</span>),</span>
+<span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a>                   <span class="at">weight.p99 =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb9-8"><a href="#cb9-8" tabindex="-1"></a></span>
+<span id="cb9-9"><a href="#cb9-9" tabindex="-1"></a>data <span class="ot">&lt;-</span> SEQdata                              </span>
+<span id="cb9-10"><a href="#cb9-10" tabindex="-1"></a>model <span class="ot">&lt;-</span> <span class="fu">SEQuential</span>(data,</span>
+<span id="cb9-11"><a href="#cb9-11" tabindex="-1"></a>                    <span class="at">id.col =</span> <span class="st">&quot;ID&quot;</span>,</span>
+<span id="cb9-12"><a href="#cb9-12" tabindex="-1"></a>                    <span class="at">time.col =</span> <span class="st">&quot;time&quot;</span>,</span>
+<span id="cb9-13"><a href="#cb9-13" tabindex="-1"></a>                    <span class="at">eligible.col =</span> <span class="st">&quot;eligible&quot;</span>,</span>
+<span id="cb9-14"><a href="#cb9-14" tabindex="-1"></a>                    <span class="at">treatment.col =</span> <span class="st">&quot;tx_init&quot;</span>,</span>
+<span id="cb9-15"><a href="#cb9-15" tabindex="-1"></a>                    <span class="at">outcome.col =</span> <span class="st">&quot;outcome&quot;</span>,</span>
+<span id="cb9-16"><a href="#cb9-16" tabindex="-1"></a>                    <span class="at">time_varying.cols =</span> <span class="fu">c</span>(<span class="st">&quot;N&quot;</span>, <span class="st">&quot;L&quot;</span>, <span class="st">&quot;P&quot;</span>),</span>
+<span id="cb9-17"><a href="#cb9-17" tabindex="-1"></a>                    <span class="at">fixed.cols =</span> <span class="st">&quot;sex&quot;</span>,</span>
+<span id="cb9-18"><a href="#cb9-18" tabindex="-1"></a>                    <span class="at">method =</span> <span class="st">&quot;censoring&quot;</span>,</span>
+<span id="cb9-19"><a href="#cb9-19" tabindex="-1"></a>                    <span class="at">options =</span> options)</span>
+<span id="cb9-20"><a href="#cb9-20" tabindex="-1"></a><span class="fu">hazard_ratio</span>(model)</span></code></pre></div>
 </div>
 
 

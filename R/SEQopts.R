@@ -17,14 +17,14 @@
 #' @param deviation.col Character: column name for deviation
 #' @param deviation.conditions Character list: RHS evaluations of the same length as \code{treat.levels}
 #' @param deviation.excused Logical: whether deviations should be excused by \code{deviation.excused_cols}, default is `FALSE`
-#' @param deviation.excused_cols Character list: excused columns for deviation switches
+#' @param deviation.excused_cols Character list: excused columns for deviation switches, one per \code{treat.level} in the same order; column i excuses deviations by people following \code{treat.level[[i]]}
 #' @param end_of_fup Logical: estimate an end-of-follow-up outcome - one measured at a single follow-up time rather than as a time-to-event - instead of fitting a survival outcome model, default is `FALSE`. The estimate is the weighted average of the outcome within each baseline treatment arm, weighted by the period-trial-specific weight at the time the outcome is taken. Incompatible with \code{km.curves} and \code{hazard}
 #' @param end_of_fup.time Numeric: the follow-up time `k` (in follow-up periods since trial enrollment) at which the end-of-follow-up outcome is evaluated. Required when \code{end_of_fup = TRUE}
 #' @param end_of_fup.type String: type of end-of-follow-up outcome, either `'binary'` (the default, giving the weighted proportion in each arm) or `'continuous'` (giving the weighted mean)
 #' @param end_of_fup.window Numeric: half-width of the window used when a trial-period has no outcome measurement at exactly \code{end_of_fup.time}, default is `0` (no window). Those trial-periods fall back to the measurement nearest to `k` within `[k - window, k + window]` (ties, i.e. measurements equally far either side of `k`, are broken toward the later measurement, so that at least `k` of follow-up has elapsed); any with no measurement anywhere in the window are censored, i.e. excluded from the average
 #' @param expand.only Logical: if `TRUE`, [SEQuential()] returns the expanded `data.table` immediately after expansion and skips weighting, outcome modelling and survival/risk steps. Useful when you only need the expanded dataset (e.g. to inspect or store separately). Default is `FALSE`
 #' @param excused Logical: in the case of censoring, whether there is an excused condition, default is `FALSE`
-#' @param excused.cols List: list of column names for treatment switch excuses - should be the same length, and ordered the same as \code{treat.level}
+#' @param excused.cols List: column names for treatment switch excuses, one per \code{treat.level} in the same order; column i excuses a switch away from \code{treat.level[[i]]} (e.g. \code{excusedZero = 1} excuses a switch from 0 to 1)
 #' @param fastglm.method Integer: decomposition method for fastglm (`0L`-column-pivoted QR, `1L`-unpivoted QR, `2L`-LLT Cholesky, `3L`-LDLT Cholesky, `4L`-full-pivoted QR, `5L`-Bidiagonal Divide and Conquer SVD), default is `2L`
 #' @param followup.class Logical: treat followup as a class, e.g. expands every time to it's own indicator column, default is `FALSE`
 #' @param followup.include Logical: whether or not to include 'followup' and 'followup_squared' in the outcome model, default is `TRUE`
@@ -41,7 +41,7 @@
 #' @param ncores Integer: number of cores to use in parallel processing, default is one less than system max, see [parallelly::availableCores()]
 #' @param nthreads Integer: number of threads to use for data.table processing, default is [data.table::getDTthreads()]
 #' @param numerator String or character vector: numerator covariates to the right hand side of a formula object. A single string fits the same model in every treatment arm. A vector with one formula per \code{treat.level} (in \code{treat.level} order) fits a separate numerator model, with its own covariates, in each arm; this is only supported for post-expansion weights (\code{weight.preexpansion = FALSE})
-#' @param parallel Logical: define if the SEQuential process is run in parallel, default is `FALSE`
+#' @param parallel Logical: define if the SEQuential process is run in parallel, default is `FALSE`. Only the bootstrap resamples run in parallel, so this has no effect unless `bootstrap = TRUE`; the previous `future` plan is restored on exit
 #' @param parglm.control A control object from [parglm::parglm.control()] to pass to `parglm::parglm.fit()`. Only used when `glm.package = "parglm"`. Defaults to `parglm::parglm.control(method = "FAST")`. If you encounter a `chol(): decomposition failed` error (e.g. with near-singular model matrices on large datasets), pass `parglm.control = parglm::parglm.control(method = "LAPACK")` to use the more numerically stable QR decomposition instead, or switch to using the fastglm backend.
 #' @param plot.colors Character: Colors for output plot if \code{km.curves = TRUE}, defaulted to ggplot2 defaults
 #' @param plot.labels Character: Color labels for output plot if \code{km.curves = TRUE} in order e.g. \code{c("risk.0", "risk.1")}
@@ -65,6 +65,8 @@
 #' @param weight.lag_condition Logical: whether weights should be conditioned on treatment lag value, default `TRUE`
 #' @param weight.p99 Logical: forces weight truncation at 1st and 99th percentile weights, will override provided \code{weight.upper} and \code{weight.lower}. The percentiles are taken from the untruncated weight distribution (as reported in \code{weight.statistics}), and as with \code{weight.lower}/\code{weight.upper} the truncation affects only the weights used to fit the outcome model.
 #' @param weight.preexpansion Logical: whether weighting should be done on pre-expanded data, default `TRUE`
+#' @param weight.spline Logical: model time in the default weight models with a natural cubic spline (`splines::ns()`) instead of a quadratic, default is `FALSE`. This makes the baseline hazard of treatment (and of censoring, for the `cense` and `visit` models) a flexible function of time rather than one that can only rise or flatten off. The terms replaced are `trial`/`trial_sq` and `followup`/`followup_sq` when `weight.preexpansion = FALSE`, and the time column and its square when `weight.preexpansion = TRUE`. Ignored for weight models whose formula is supplied through \code{numerator}, \code{denominator}, \code{cense.numerator}, \code{cense.denominator}, \code{visit.numerator} or \code{visit.denominator} - write `ns()` terms into those formulas directly for finer control (e.g. a spline in `followup` only). Knots of any `ns(x, df = N)` term are fixed from the full data before fitting, so the basis is the same at fit and prediction time and across bootstrap resamples
+#' @param weight.spline.df Integer: degrees of freedom passed to `splines::ns()` when `weight.spline = TRUE`. With `df = k`, `ns()` places `k - 1` interior knots at quantiles of the term. Must be `>= 1`; `df = 1` is equivalent to a linear term and is generally not what you want. Default is `4` (3 interior knots)
 #' @param weight.upper Numeric: weights truncated at upper end at this weight, default is `Inf`. As with \code{weight.lower}, truncation affects only the weights used to fit the outcome model, not those reported in \code{weight.statistics} or the returned data.
 #' @param weighted Logical: whether or not to perform weighted analysis, default is `FALSE`
 #' @returns An object of class 'SEQopts'
@@ -87,7 +89,8 @@ SEQopts <- function(bootstrap = FALSE, bootstrap.nboot = 100, bootstrap.sample =
                     treat.level = c(0, 1), trial.include = TRUE,
                     visit = NA, visit.denominator = NA, visit.numerator = NA,
                     weight.eligible_cols = c(),
-                    weight.lower = 0, weight.lag_condition = TRUE, weight.p99 = FALSE, weight.preexpansion = TRUE, weight.upper = Inf, weighted = FALSE) {
+                    weight.lower = 0, weight.lag_condition = TRUE, weight.p99 = FALSE, weight.preexpansion = TRUE,
+                    weight.spline = FALSE, weight.spline.df = 4L, weight.upper = Inf, weighted = FALSE) {
   # Standardization =============================================================
   parallel <- as.logical(parallel)
   nthreads <- as.integer(nthreads)
@@ -131,9 +134,29 @@ SEQopts <- function(bootstrap = FALSE, bootstrap.nboot = 100, bootstrap.sample =
   cense.denominator <- gsub("\\s", "", cense.denominator)
   visit.numerator <- gsub("\\s", "", visit.numerator)
   visit.denominator <- gsub("\\s", "", visit.denominator)
-  
+
+  # Non-scalar formula arguments fail confusingly several frames downstream (is.na()/`||`), so reject
+  # them here; only numerator/denominator may be vectors, validated later in parameter.simplifier()
+  for (nm in c("covariates", "cense.numerator", "cense.denominator",
+               "visit.numerator", "visit.denominator")) {
+    if (length(get(nm)) != 1L)
+      stop("'", nm, "' must be a single formula string, or NA, but a value of length ",
+           length(get(nm)), " was supplied")
+  }
+  for (nm in c("numerator", "denominator")) {
+    if (length(get(nm)) < 1L)
+      stop("'", nm, "' must be a single formula string, NA, or one formula per 'treat.level', ",
+           "but a zero-length value was supplied")
+  }
+
   weighted <- as.logical(weighted)
   weight.preexpansion <- as.logical(weight.preexpansion)
+  weight.spline <- as.logical(weight.spline)
+  weight.spline.df <- as.integer(weight.spline.df)
+  if (length(weight.spline.df) != 1L || is.na(weight.spline.df) || weight.spline.df < 1L)
+    stop("'weight.spline.df' must be a single integer >= 1")
+  if (weight.spline && weight.spline.df < 3L)
+    warning("'weight.spline.df' < 3 will not give a meaningfully non-linear basis; consider df >= 3")
 
   excused <- as.logical(excused)
   excused.cols <- as.list(excused.cols)
@@ -240,6 +263,8 @@ SEQopts <- function(bootstrap = FALSE, bootstrap.nboot = 100, bootstrap.sample =
       weight.upper = weight.upper,
       weight.p99 = weight.p99,
       weight.preexpansion = weight.preexpansion,
+      weight.spline = weight.spline,
+      weight.spline.df = weight.spline.df,
       excused = excused,
       cense = cense,
       compevent = compevent,

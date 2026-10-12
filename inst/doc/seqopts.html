@@ -426,7 +426,9 @@ manipulations</td>
 </tr>
 <tr class="odd">
 <td><code>parallel</code></td>
-<td>Whether the SEQuential process should be run in parallel</td>
+<td>Whether the bootstrap resamples should be run in parallel (no effect
+unless <code>bootstrap = TRUE</code>); the previous <code>future</code>
+plan is restored on exit</td>
 <td>Logical</td>
 <td><code>TRUE</code></td>
 </tr>
@@ -599,6 +601,20 @@ are eligible for weight models</td>
 <td>Whether weighting should be done on pre-expanded data</td>
 <td>Logical</td>
 <td><code>TRUE</code></td>
+</tr>
+<tr class="even">
+<td><code>weight.spline</code></td>
+<td>Whether the default weight models should model time with a natural
+cubic spline rather than a quadratic</td>
+<td>Logical</td>
+<td><code>TRUE</code></td>
+</tr>
+<tr class="odd">
+<td><code>weight.spline.df</code></td>
+<td>Degrees of freedom passed to <code>splines::ns()</code> when
+<code>weight.spline = TRUE</code></td>
+<td>Integer</td>
+<td><code>4L</code></td>
 </tr>
 <tr class="even">
 <td><code>weight.upper</code></td>
