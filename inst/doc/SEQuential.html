@@ -48,8 +48,9 @@ overflow: visible;
 }
 </style>
 <style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
 pre > code.sourceCode { white-space: pre; position: relative; }
-pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
 pre > code.sourceCode > span:empty { height: 1.2em; }
 .sourceCode { overflow: visible; }
 code.sourceCode > span { color: inherit; text-decoration: inherit; }
@@ -432,336 +433,525 @@ provide a few different methods to handle obtaining your results.</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="fu">outcome</span>(model)     <span class="co"># Returns a list of only the outcome models </span></span>
 <span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="co">#&gt; $`1`</span></span>
 <span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="co">#&gt; $`1`[[1]]</span></span>
-<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a><span class="co">#&gt; Call:  fastglm.default(x = X, y = y, family = family, start = start, </span></span>
-<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a><span class="co">#&gt;     method = params@fastglm.method)</span></span>
-<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a><span class="co">#&gt; Coefficients:</span></span>
-<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a><span class="co">#&gt;           (Intercept)           tx_init_bas1               followup  </span></span>
-<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a><span class="co">#&gt;            -6.8593155              0.2253094              0.0353817  </span></span>
-<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a><span class="co">#&gt;           followup_sq                  trial               trial_sq  </span></span>
-<span id="cb3-12"><a href="#cb3-12" tabindex="-1"></a><span class="co">#&gt;            -0.0001599              0.0447179              0.0005762  </span></span>
-<span id="cb3-13"><a href="#cb3-13" tabindex="-1"></a><span class="co">#&gt;                   sex                  N_bas                  L_bas  </span></span>
-<span id="cb3-14"><a href="#cb3-14" tabindex="-1"></a><span class="co">#&gt;             0.1270458              0.0032867             -0.0138509  </span></span>
-<span id="cb3-15"><a href="#cb3-15" tabindex="-1"></a><span class="co">#&gt;                 P_bas  tx_init_bas1:followup  </span></span>
-<span id="cb3-16"><a href="#cb3-16" tabindex="-1"></a><span class="co">#&gt;             0.2009289             -0.0017040  </span></span>
-<span id="cb3-17"><a href="#cb3-17" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb3-18"><a href="#cb3-18" tabindex="-1"></a><span class="co">#&gt; $`1`[[2]]</span></span>
-<span id="cb3-19"><a href="#cb3-19" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb3-20"><a href="#cb3-20" tabindex="-1"></a><span class="co">#&gt; Call:  fastglm.default(x = X, y = y, family = family, start = start, </span></span>
-<span id="cb3-21"><a href="#cb3-21" tabindex="-1"></a><span class="co">#&gt;     method = params@fastglm.method)</span></span>
-<span id="cb3-22"><a href="#cb3-22" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb3-23"><a href="#cb3-23" tabindex="-1"></a><span class="co">#&gt; Coefficients:</span></span>
-<span id="cb3-24"><a href="#cb3-24" tabindex="-1"></a><span class="co">#&gt;           (Intercept)           tx_init_bas1               followup  </span></span>
-<span id="cb3-25"><a href="#cb3-25" tabindex="-1"></a><span class="co">#&gt;            -7.5686664              0.0572035              0.0481829  </span></span>
-<span id="cb3-26"><a href="#cb3-26" tabindex="-1"></a><span class="co">#&gt;           followup_sq                  trial               trial_sq  </span></span>
-<span id="cb3-27"><a href="#cb3-27" tabindex="-1"></a><span class="co">#&gt;            -0.0002398              0.0694546              0.0002991  </span></span>
-<span id="cb3-28"><a href="#cb3-28" tabindex="-1"></a><span class="co">#&gt;                   sex                  N_bas                  L_bas  </span></span>
-<span id="cb3-29"><a href="#cb3-29" tabindex="-1"></a><span class="co">#&gt;             0.3623319              0.0012608              0.0078599  </span></span>
-<span id="cb3-30"><a href="#cb3-30" tabindex="-1"></a><span class="co">#&gt;                 P_bas  tx_init_bas1:followup  </span></span>
-<span id="cb3-31"><a href="#cb3-31" tabindex="-1"></a><span class="co">#&gt;             0.2267346             -0.0008032  </span></span>
-<span id="cb3-32"><a href="#cb3-32" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb3-33"><a href="#cb3-33" tabindex="-1"></a><span class="co">#&gt; $`1`[[3]]</span></span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="co">#&gt; Generalized linear model</span></span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a><span class="co">#&gt; Call:</span></span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a><span class="co">#&gt; fastglm.default(x = X, y = y, family = family, start = start, </span></span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a><span class="co">#&gt;     method = params@fastglm.method)</span></span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a><span class="co">#&gt; Family: quasibinomial (logit link)</span></span>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a><span class="co">#&gt; Coefficients:</span></span>
+<span id="cb3-12"><a href="#cb3-12" tabindex="-1"></a><span class="co">#&gt;                         Estimate</span></span>
+<span id="cb3-13"><a href="#cb3-13" tabindex="-1"></a><span class="co">#&gt; (Intercept)           -6.8593155</span></span>
+<span id="cb3-14"><a href="#cb3-14" tabindex="-1"></a><span class="co">#&gt; tx_init_bas1           0.2253094</span></span>
+<span id="cb3-15"><a href="#cb3-15" tabindex="-1"></a><span class="co">#&gt; followup               0.0353817</span></span>
+<span id="cb3-16"><a href="#cb3-16" tabindex="-1"></a><span class="co">#&gt; followup_sq           -0.0001599</span></span>
+<span id="cb3-17"><a href="#cb3-17" tabindex="-1"></a><span class="co">#&gt; trial                  0.0447179</span></span>
+<span id="cb3-18"><a href="#cb3-18" tabindex="-1"></a><span class="co">#&gt; trial_sq               0.0005762</span></span>
+<span id="cb3-19"><a href="#cb3-19" tabindex="-1"></a><span class="co">#&gt; sex                    0.1270458</span></span>
+<span id="cb3-20"><a href="#cb3-20" tabindex="-1"></a><span class="co">#&gt; N_bas                  0.0032867</span></span>
+<span id="cb3-21"><a href="#cb3-21" tabindex="-1"></a><span class="co">#&gt; L_bas                 -0.0138509</span></span>
+<span id="cb3-22"><a href="#cb3-22" tabindex="-1"></a><span class="co">#&gt; P_bas                  0.2009289</span></span>
+<span id="cb3-23"><a href="#cb3-23" tabindex="-1"></a><span class="co">#&gt; tx_init_bas1:followup -0.0017040</span></span>
+<span id="cb3-24"><a href="#cb3-24" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-25"><a href="#cb3-25" tabindex="-1"></a><span class="co">#&gt; Convergence: converged (7 iterations)</span></span>
+<span id="cb3-26"><a href="#cb3-26" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-27"><a href="#cb3-27" tabindex="-1"></a><span class="co">#&gt; $`1`[[2]]</span></span>
+<span id="cb3-28"><a href="#cb3-28" tabindex="-1"></a><span class="co">#&gt; Generalized linear model</span></span>
+<span id="cb3-29"><a href="#cb3-29" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-30"><a href="#cb3-30" tabindex="-1"></a><span class="co">#&gt; Call:</span></span>
+<span id="cb3-31"><a href="#cb3-31" tabindex="-1"></a><span class="co">#&gt; fastglm.default(x = X, y = y, family = family, start = start, </span></span>
+<span id="cb3-32"><a href="#cb3-32" tabindex="-1"></a><span class="co">#&gt;     method = params@fastglm.method)</span></span>
+<span id="cb3-33"><a href="#cb3-33" tabindex="-1"></a><span class="co">#&gt; Family: quasibinomial (logit link)</span></span>
 <span id="cb3-34"><a href="#cb3-34" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb3-35"><a href="#cb3-35" tabindex="-1"></a><span class="co">#&gt; Call:  fastglm.default(x = X, y = y, family = family, start = start, </span></span>
-<span id="cb3-36"><a href="#cb3-36" tabindex="-1"></a><span class="co">#&gt;     method = params@fastglm.method)</span></span>
-<span id="cb3-37"><a href="#cb3-37" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb3-38"><a href="#cb3-38" tabindex="-1"></a><span class="co">#&gt; Coefficients:</span></span>
-<span id="cb3-39"><a href="#cb3-39" tabindex="-1"></a><span class="co">#&gt;           (Intercept)           tx_init_bas1               followup  </span></span>
-<span id="cb3-40"><a href="#cb3-40" tabindex="-1"></a><span class="co">#&gt;            -1.068e+01              2.771e-01              3.246e-02  </span></span>
-<span id="cb3-41"><a href="#cb3-41" tabindex="-1"></a><span class="co">#&gt;           followup_sq                  trial               trial_sq  </span></span>
-<span id="cb3-42"><a href="#cb3-42" tabindex="-1"></a><span class="co">#&gt;            -1.191e-04              1.086e-01              2.596e-04  </span></span>
-<span id="cb3-43"><a href="#cb3-43" tabindex="-1"></a><span class="co">#&gt;                   sex                  N_bas                  L_bas  </span></span>
-<span id="cb3-44"><a href="#cb3-44" tabindex="-1"></a><span class="co">#&gt;             1.961e-01              4.332e-03             -1.251e-02  </span></span>
-<span id="cb3-45"><a href="#cb3-45" tabindex="-1"></a><span class="co">#&gt;                 P_bas  tx_init_bas1:followup  </span></span>
-<span id="cb3-46"><a href="#cb3-46" tabindex="-1"></a><span class="co">#&gt;             5.994e-01             -1.063e-05  </span></span>
-<span id="cb3-47"><a href="#cb3-47" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb3-48"><a href="#cb3-48" tabindex="-1"></a><span class="co">#&gt; $`1`[[4]]</span></span>
-<span id="cb3-49"><a href="#cb3-49" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb3-50"><a href="#cb3-50" tabindex="-1"></a><span class="co">#&gt; Call:  fastglm.default(x = X, y = y, family = family, start = start, </span></span>
-<span id="cb3-51"><a href="#cb3-51" tabindex="-1"></a><span class="co">#&gt;     method = params@fastglm.method)</span></span>
-<span id="cb3-52"><a href="#cb3-52" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb3-53"><a href="#cb3-53" tabindex="-1"></a><span class="co">#&gt; Coefficients:</span></span>
-<span id="cb3-54"><a href="#cb3-54" tabindex="-1"></a><span class="co">#&gt;           (Intercept)           tx_init_bas1               followup  </span></span>
-<span id="cb3-55"><a href="#cb3-55" tabindex="-1"></a><span class="co">#&gt;            -0.9669277             -0.0847453              0.0222841  </span></span>
-<span id="cb3-56"><a href="#cb3-56" tabindex="-1"></a><span class="co">#&gt;           followup_sq                  trial               trial_sq  </span></span>
-<span id="cb3-57"><a href="#cb3-57" tabindex="-1"></a><span class="co">#&gt;            -0.0001863             -0.0594655              0.0011550  </span></span>
-<span id="cb3-58"><a href="#cb3-58" tabindex="-1"></a><span class="co">#&gt;                   sex                  N_bas                  L_bas  </span></span>
-<span id="cb3-59"><a href="#cb3-59" tabindex="-1"></a><span class="co">#&gt;             0.3406604              0.0067373              0.0408462  </span></span>
-<span id="cb3-60"><a href="#cb3-60" tabindex="-1"></a><span class="co">#&gt;                 P_bas  tx_init_bas1:followup  </span></span>
-<span id="cb3-61"><a href="#cb3-61" tabindex="-1"></a><span class="co">#&gt;            -0.3909486              0.0071088  </span></span>
-<span id="cb3-62"><a href="#cb3-62" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb3-63"><a href="#cb3-63" tabindex="-1"></a><span class="co">#&gt; $`1`[[5]]</span></span>
-<span id="cb3-64"><a href="#cb3-64" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb3-65"><a href="#cb3-65" tabindex="-1"></a><span class="co">#&gt; Call:  fastglm.default(x = X, y = y, family = family, start = start, </span></span>
-<span id="cb3-66"><a href="#cb3-66" tabindex="-1"></a><span class="co">#&gt;     method = params@fastglm.method)</span></span>
-<span id="cb3-67"><a href="#cb3-67" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb3-68"><a href="#cb3-68" tabindex="-1"></a><span class="co">#&gt; Coefficients:</span></span>
-<span id="cb3-69"><a href="#cb3-69" tabindex="-1"></a><span class="co">#&gt;           (Intercept)           tx_init_bas1               followup  </span></span>
-<span id="cb3-70"><a href="#cb3-70" tabindex="-1"></a><span class="co">#&gt;            -7.5351394              0.4268098              0.0373349  </span></span>
-<span id="cb3-71"><a href="#cb3-71" tabindex="-1"></a><span class="co">#&gt;           followup_sq                  trial               trial_sq  </span></span>
-<span id="cb3-72"><a href="#cb3-72" tabindex="-1"></a><span class="co">#&gt;            -0.0002502              0.0526084              0.0005318  </span></span>
-<span id="cb3-73"><a href="#cb3-73" tabindex="-1"></a><span class="co">#&gt;                   sex                  N_bas                  L_bas  </span></span>
-<span id="cb3-74"><a href="#cb3-74" tabindex="-1"></a><span class="co">#&gt;             0.5449350              0.0047661             -0.1495825  </span></span>
-<span id="cb3-75"><a href="#cb3-75" tabindex="-1"></a><span class="co">#&gt;                 P_bas  tx_init_bas1:followup  </span></span>
-<span id="cb3-76"><a href="#cb3-76" tabindex="-1"></a><span class="co">#&gt;             0.2469561             -0.0042417  </span></span>
+<span id="cb3-35"><a href="#cb3-35" tabindex="-1"></a><span class="co">#&gt; Coefficients:</span></span>
+<span id="cb3-36"><a href="#cb3-36" tabindex="-1"></a><span class="co">#&gt;                         Estimate</span></span>
+<span id="cb3-37"><a href="#cb3-37" tabindex="-1"></a><span class="co">#&gt; (Intercept)           -7.5686664</span></span>
+<span id="cb3-38"><a href="#cb3-38" tabindex="-1"></a><span class="co">#&gt; tx_init_bas1           0.0572035</span></span>
+<span id="cb3-39"><a href="#cb3-39" tabindex="-1"></a><span class="co">#&gt; followup               0.0481829</span></span>
+<span id="cb3-40"><a href="#cb3-40" tabindex="-1"></a><span class="co">#&gt; followup_sq           -0.0002398</span></span>
+<span id="cb3-41"><a href="#cb3-41" tabindex="-1"></a><span class="co">#&gt; trial                  0.0694546</span></span>
+<span id="cb3-42"><a href="#cb3-42" tabindex="-1"></a><span class="co">#&gt; trial_sq               0.0002991</span></span>
+<span id="cb3-43"><a href="#cb3-43" tabindex="-1"></a><span class="co">#&gt; sex                    0.3623319</span></span>
+<span id="cb3-44"><a href="#cb3-44" tabindex="-1"></a><span class="co">#&gt; N_bas                  0.0012608</span></span>
+<span id="cb3-45"><a href="#cb3-45" tabindex="-1"></a><span class="co">#&gt; L_bas                  0.0078599</span></span>
+<span id="cb3-46"><a href="#cb3-46" tabindex="-1"></a><span class="co">#&gt; P_bas                  0.2267346</span></span>
+<span id="cb3-47"><a href="#cb3-47" tabindex="-1"></a><span class="co">#&gt; tx_init_bas1:followup -0.0008032</span></span>
+<span id="cb3-48"><a href="#cb3-48" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-49"><a href="#cb3-49" tabindex="-1"></a><span class="co">#&gt; Convergence: converged (3 iterations)</span></span>
+<span id="cb3-50"><a href="#cb3-50" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-51"><a href="#cb3-51" tabindex="-1"></a><span class="co">#&gt; $`1`[[3]]</span></span>
+<span id="cb3-52"><a href="#cb3-52" tabindex="-1"></a><span class="co">#&gt; Generalized linear model</span></span>
+<span id="cb3-53"><a href="#cb3-53" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-54"><a href="#cb3-54" tabindex="-1"></a><span class="co">#&gt; Call:</span></span>
+<span id="cb3-55"><a href="#cb3-55" tabindex="-1"></a><span class="co">#&gt; fastglm.default(x = X, y = y, family = family, start = start, </span></span>
+<span id="cb3-56"><a href="#cb3-56" tabindex="-1"></a><span class="co">#&gt;     method = params@fastglm.method)</span></span>
+<span id="cb3-57"><a href="#cb3-57" tabindex="-1"></a><span class="co">#&gt; Family: quasibinomial (logit link)</span></span>
+<span id="cb3-58"><a href="#cb3-58" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-59"><a href="#cb3-59" tabindex="-1"></a><span class="co">#&gt; Coefficients:</span></span>
+<span id="cb3-60"><a href="#cb3-60" tabindex="-1"></a><span class="co">#&gt;                         Estimate</span></span>
+<span id="cb3-61"><a href="#cb3-61" tabindex="-1"></a><span class="co">#&gt; (Intercept)           -1.068e+01</span></span>
+<span id="cb3-62"><a href="#cb3-62" tabindex="-1"></a><span class="co">#&gt; tx_init_bas1           2.771e-01</span></span>
+<span id="cb3-63"><a href="#cb3-63" tabindex="-1"></a><span class="co">#&gt; followup               3.246e-02</span></span>
+<span id="cb3-64"><a href="#cb3-64" tabindex="-1"></a><span class="co">#&gt; followup_sq           -1.191e-04</span></span>
+<span id="cb3-65"><a href="#cb3-65" tabindex="-1"></a><span class="co">#&gt; trial                  1.086e-01</span></span>
+<span id="cb3-66"><a href="#cb3-66" tabindex="-1"></a><span class="co">#&gt; trial_sq               2.596e-04</span></span>
+<span id="cb3-67"><a href="#cb3-67" tabindex="-1"></a><span class="co">#&gt; sex                    1.961e-01</span></span>
+<span id="cb3-68"><a href="#cb3-68" tabindex="-1"></a><span class="co">#&gt; N_bas                  4.332e-03</span></span>
+<span id="cb3-69"><a href="#cb3-69" tabindex="-1"></a><span class="co">#&gt; L_bas                 -1.251e-02</span></span>
+<span id="cb3-70"><a href="#cb3-70" tabindex="-1"></a><span class="co">#&gt; P_bas                  5.994e-01</span></span>
+<span id="cb3-71"><a href="#cb3-71" tabindex="-1"></a><span class="co">#&gt; tx_init_bas1:followup -1.063e-05</span></span>
+<span id="cb3-72"><a href="#cb3-72" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-73"><a href="#cb3-73" tabindex="-1"></a><span class="co">#&gt; Convergence: converged (3 iterations)</span></span>
+<span id="cb3-74"><a href="#cb3-74" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-75"><a href="#cb3-75" tabindex="-1"></a><span class="co">#&gt; $`1`[[4]]</span></span>
+<span id="cb3-76"><a href="#cb3-76" tabindex="-1"></a><span class="co">#&gt; Generalized linear model</span></span>
 <span id="cb3-77"><a href="#cb3-77" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb3-78"><a href="#cb3-78" tabindex="-1"></a><span class="co">#&gt; $`1`[[6]]</span></span>
-<span id="cb3-79"><a href="#cb3-79" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb3-80"><a href="#cb3-80" tabindex="-1"></a><span class="co">#&gt; Call:  fastglm.default(x = X, y = y, family = family, start = start, </span></span>
-<span id="cb3-81"><a href="#cb3-81" tabindex="-1"></a><span class="co">#&gt;     method = params@fastglm.method)</span></span>
+<span id="cb3-78"><a href="#cb3-78" tabindex="-1"></a><span class="co">#&gt; Call:</span></span>
+<span id="cb3-79"><a href="#cb3-79" tabindex="-1"></a><span class="co">#&gt; fastglm.default(x = X, y = y, family = family, start = start, </span></span>
+<span id="cb3-80"><a href="#cb3-80" tabindex="-1"></a><span class="co">#&gt;     method = params@fastglm.method)</span></span>
+<span id="cb3-81"><a href="#cb3-81" tabindex="-1"></a><span class="co">#&gt; Family: quasibinomial (logit link)</span></span>
 <span id="cb3-82"><a href="#cb3-82" tabindex="-1"></a><span class="co">#&gt; </span></span>
 <span id="cb3-83"><a href="#cb3-83" tabindex="-1"></a><span class="co">#&gt; Coefficients:</span></span>
-<span id="cb3-84"><a href="#cb3-84" tabindex="-1"></a><span class="co">#&gt;           (Intercept)           tx_init_bas1               followup  </span></span>
-<span id="cb3-85"><a href="#cb3-85" tabindex="-1"></a><span class="co">#&gt;            -7.6406240             -0.1156940              0.0389073  </span></span>
-<span id="cb3-86"><a href="#cb3-86" tabindex="-1"></a><span class="co">#&gt;           followup_sq                  trial               trial_sq  </span></span>
-<span id="cb3-87"><a href="#cb3-87" tabindex="-1"></a><span class="co">#&gt;            -0.0002795              0.0742193              0.0004675  </span></span>
-<span id="cb3-88"><a href="#cb3-88" tabindex="-1"></a><span class="co">#&gt;                   sex                  N_bas                  L_bas  </span></span>
-<span id="cb3-89"><a href="#cb3-89" tabindex="-1"></a><span class="co">#&gt;             0.3281369              0.0083933             -0.1784712  </span></span>
-<span id="cb3-90"><a href="#cb3-90" tabindex="-1"></a><span class="co">#&gt;                 P_bas  tx_init_bas1:followup  </span></span>
-<span id="cb3-91"><a href="#cb3-91" tabindex="-1"></a><span class="co">#&gt;             0.2912902              0.0030521  </span></span>
-<span id="cb3-92"><a href="#cb3-92" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb3-93"><a href="#cb3-93" tabindex="-1"></a><span class="co">#&gt; $`1`[[7]]</span></span>
-<span id="cb3-94"><a href="#cb3-94" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb3-95"><a href="#cb3-95" tabindex="-1"></a><span class="co">#&gt; Call:  fastglm.default(x = X, y = y, family = family, start = start, </span></span>
-<span id="cb3-96"><a href="#cb3-96" tabindex="-1"></a><span class="co">#&gt;     method = params@fastglm.method)</span></span>
-<span id="cb3-97"><a href="#cb3-97" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb3-98"><a href="#cb3-98" tabindex="-1"></a><span class="co">#&gt; Coefficients:</span></span>
-<span id="cb3-99"><a href="#cb3-99" tabindex="-1"></a><span class="co">#&gt;           (Intercept)           tx_init_bas1               followup  </span></span>
-<span id="cb3-100"><a href="#cb3-100" tabindex="-1"></a><span class="co">#&gt;            -9.0018102              0.3579004              0.0317738  </span></span>
-<span id="cb3-101"><a href="#cb3-101" tabindex="-1"></a><span class="co">#&gt;           followup_sq                  trial               trial_sq  </span></span>
-<span id="cb3-102"><a href="#cb3-102" tabindex="-1"></a><span class="co">#&gt;            -0.0001707              0.0776669              0.0004174  </span></span>
-<span id="cb3-103"><a href="#cb3-103" tabindex="-1"></a><span class="co">#&gt;                   sex                  N_bas                  L_bas  </span></span>
-<span id="cb3-104"><a href="#cb3-104" tabindex="-1"></a><span class="co">#&gt;             0.0955384              0.0056463             -0.0122759  </span></span>
-<span id="cb3-105"><a href="#cb3-105" tabindex="-1"></a><span class="co">#&gt;                 P_bas  tx_init_bas1:followup  </span></span>
-<span id="cb3-106"><a href="#cb3-106" tabindex="-1"></a><span class="co">#&gt;             0.4311688             -0.0042654  </span></span>
-<span id="cb3-107"><a href="#cb3-107" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb3-108"><a href="#cb3-108" tabindex="-1"></a><span class="co">#&gt; $`1`[[8]]</span></span>
-<span id="cb3-109"><a href="#cb3-109" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb3-110"><a href="#cb3-110" tabindex="-1"></a><span class="co">#&gt; Call:  fastglm.default(x = X, y = y, family = family, start = start, </span></span>
-<span id="cb3-111"><a href="#cb3-111" tabindex="-1"></a><span class="co">#&gt;     method = params@fastglm.method)</span></span>
-<span id="cb3-112"><a href="#cb3-112" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb3-113"><a href="#cb3-113" tabindex="-1"></a><span class="co">#&gt; Coefficients:</span></span>
-<span id="cb3-114"><a href="#cb3-114" tabindex="-1"></a><span class="co">#&gt;           (Intercept)           tx_init_bas1               followup  </span></span>
-<span id="cb3-115"><a href="#cb3-115" tabindex="-1"></a><span class="co">#&gt;             -4.217360               0.224570               0.047272  </span></span>
-<span id="cb3-116"><a href="#cb3-116" tabindex="-1"></a><span class="co">#&gt;           followup_sq                  trial               trial_sq  </span></span>
-<span id="cb3-117"><a href="#cb3-117" tabindex="-1"></a><span class="co">#&gt;             -0.000149              -0.009824               0.001069  </span></span>
-<span id="cb3-118"><a href="#cb3-118" tabindex="-1"></a><span class="co">#&gt;                   sex                  N_bas                  L_bas  </span></span>
-<span id="cb3-119"><a href="#cb3-119" tabindex="-1"></a><span class="co">#&gt;              0.275748               0.004007               0.065621  </span></span>
-<span id="cb3-120"><a href="#cb3-120" tabindex="-1"></a><span class="co">#&gt;                 P_bas  tx_init_bas1:followup  </span></span>
-<span id="cb3-121"><a href="#cb3-121" tabindex="-1"></a><span class="co">#&gt;             -0.122678              -0.004013  </span></span>
+<span id="cb3-84"><a href="#cb3-84" tabindex="-1"></a><span class="co">#&gt;                         Estimate</span></span>
+<span id="cb3-85"><a href="#cb3-85" tabindex="-1"></a><span class="co">#&gt; (Intercept)           -0.9669277</span></span>
+<span id="cb3-86"><a href="#cb3-86" tabindex="-1"></a><span class="co">#&gt; tx_init_bas1          -0.0847453</span></span>
+<span id="cb3-87"><a href="#cb3-87" tabindex="-1"></a><span class="co">#&gt; followup               0.0222841</span></span>
+<span id="cb3-88"><a href="#cb3-88" tabindex="-1"></a><span class="co">#&gt; followup_sq           -0.0001863</span></span>
+<span id="cb3-89"><a href="#cb3-89" tabindex="-1"></a><span class="co">#&gt; trial                 -0.0594655</span></span>
+<span id="cb3-90"><a href="#cb3-90" tabindex="-1"></a><span class="co">#&gt; trial_sq               0.0011550</span></span>
+<span id="cb3-91"><a href="#cb3-91" tabindex="-1"></a><span class="co">#&gt; sex                    0.3406604</span></span>
+<span id="cb3-92"><a href="#cb3-92" tabindex="-1"></a><span class="co">#&gt; N_bas                  0.0067373</span></span>
+<span id="cb3-93"><a href="#cb3-93" tabindex="-1"></a><span class="co">#&gt; L_bas                  0.0408462</span></span>
+<span id="cb3-94"><a href="#cb3-94" tabindex="-1"></a><span class="co">#&gt; P_bas                 -0.3909486</span></span>
+<span id="cb3-95"><a href="#cb3-95" tabindex="-1"></a><span class="co">#&gt; tx_init_bas1:followup  0.0071088</span></span>
+<span id="cb3-96"><a href="#cb3-96" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-97"><a href="#cb3-97" tabindex="-1"></a><span class="co">#&gt; Convergence: converged (4 iterations)</span></span>
+<span id="cb3-98"><a href="#cb3-98" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-99"><a href="#cb3-99" tabindex="-1"></a><span class="co">#&gt; $`1`[[5]]</span></span>
+<span id="cb3-100"><a href="#cb3-100" tabindex="-1"></a><span class="co">#&gt; Generalized linear model</span></span>
+<span id="cb3-101"><a href="#cb3-101" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-102"><a href="#cb3-102" tabindex="-1"></a><span class="co">#&gt; Call:</span></span>
+<span id="cb3-103"><a href="#cb3-103" tabindex="-1"></a><span class="co">#&gt; fastglm.default(x = X, y = y, family = family, start = start, </span></span>
+<span id="cb3-104"><a href="#cb3-104" tabindex="-1"></a><span class="co">#&gt;     method = params@fastglm.method)</span></span>
+<span id="cb3-105"><a href="#cb3-105" tabindex="-1"></a><span class="co">#&gt; Family: quasibinomial (logit link)</span></span>
+<span id="cb3-106"><a href="#cb3-106" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-107"><a href="#cb3-107" tabindex="-1"></a><span class="co">#&gt; Coefficients:</span></span>
+<span id="cb3-108"><a href="#cb3-108" tabindex="-1"></a><span class="co">#&gt;                         Estimate</span></span>
+<span id="cb3-109"><a href="#cb3-109" tabindex="-1"></a><span class="co">#&gt; (Intercept)           -7.5351394</span></span>
+<span id="cb3-110"><a href="#cb3-110" tabindex="-1"></a><span class="co">#&gt; tx_init_bas1           0.4268098</span></span>
+<span id="cb3-111"><a href="#cb3-111" tabindex="-1"></a><span class="co">#&gt; followup               0.0373349</span></span>
+<span id="cb3-112"><a href="#cb3-112" tabindex="-1"></a><span class="co">#&gt; followup_sq           -0.0002502</span></span>
+<span id="cb3-113"><a href="#cb3-113" tabindex="-1"></a><span class="co">#&gt; trial                  0.0526084</span></span>
+<span id="cb3-114"><a href="#cb3-114" tabindex="-1"></a><span class="co">#&gt; trial_sq               0.0005318</span></span>
+<span id="cb3-115"><a href="#cb3-115" tabindex="-1"></a><span class="co">#&gt; sex                    0.5449350</span></span>
+<span id="cb3-116"><a href="#cb3-116" tabindex="-1"></a><span class="co">#&gt; N_bas                  0.0047661</span></span>
+<span id="cb3-117"><a href="#cb3-117" tabindex="-1"></a><span class="co">#&gt; L_bas                 -0.1495825</span></span>
+<span id="cb3-118"><a href="#cb3-118" tabindex="-1"></a><span class="co">#&gt; P_bas                  0.2469561</span></span>
+<span id="cb3-119"><a href="#cb3-119" tabindex="-1"></a><span class="co">#&gt; tx_init_bas1:followup -0.0042417</span></span>
+<span id="cb3-120"><a href="#cb3-120" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-121"><a href="#cb3-121" tabindex="-1"></a><span class="co">#&gt; Convergence: converged (4 iterations)</span></span>
 <span id="cb3-122"><a href="#cb3-122" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb3-123"><a href="#cb3-123" tabindex="-1"></a><span class="co">#&gt; $`1`[[9]]</span></span>
-<span id="cb3-124"><a href="#cb3-124" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb3-125"><a href="#cb3-125" tabindex="-1"></a><span class="co">#&gt; Call:  fastglm.default(x = X, y = y, family = family, start = start, </span></span>
-<span id="cb3-126"><a href="#cb3-126" tabindex="-1"></a><span class="co">#&gt;     method = params@fastglm.method)</span></span>
-<span id="cb3-127"><a href="#cb3-127" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb3-128"><a href="#cb3-128" tabindex="-1"></a><span class="co">#&gt; Coefficients:</span></span>
-<span id="cb3-129"><a href="#cb3-129" tabindex="-1"></a><span class="co">#&gt;           (Intercept)           tx_init_bas1               followup  </span></span>
-<span id="cb3-130"><a href="#cb3-130" tabindex="-1"></a><span class="co">#&gt;            -4.536e+00              1.509e-01              3.540e-02  </span></span>
-<span id="cb3-131"><a href="#cb3-131" tabindex="-1"></a><span class="co">#&gt;           followup_sq                  trial               trial_sq  </span></span>
-<span id="cb3-132"><a href="#cb3-132" tabindex="-1"></a><span class="co">#&gt;            -6.786e-05              1.980e-03              8.863e-04  </span></span>
-<span id="cb3-133"><a href="#cb3-133" tabindex="-1"></a><span class="co">#&gt;                   sex                  N_bas                  L_bas  </span></span>
-<span id="cb3-134"><a href="#cb3-134" tabindex="-1"></a><span class="co">#&gt;             1.457e-01              7.400e-03             -3.109e-02  </span></span>
-<span id="cb3-135"><a href="#cb3-135" tabindex="-1"></a><span class="co">#&gt;                 P_bas  tx_init_bas1:followup  </span></span>
-<span id="cb3-136"><a href="#cb3-136" tabindex="-1"></a><span class="co">#&gt;            -6.592e-02             -4.370e-03  </span></span>
-<span id="cb3-137"><a href="#cb3-137" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb3-138"><a href="#cb3-138" tabindex="-1"></a><span class="co">#&gt; $`1`[[10]]</span></span>
-<span id="cb3-139"><a href="#cb3-139" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb3-140"><a href="#cb3-140" tabindex="-1"></a><span class="co">#&gt; Call:  fastglm.default(x = X, y = y, family = family, start = start, </span></span>
-<span id="cb3-141"><a href="#cb3-141" tabindex="-1"></a><span class="co">#&gt;     method = params@fastglm.method)</span></span>
-<span id="cb3-142"><a href="#cb3-142" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb3-143"><a href="#cb3-143" tabindex="-1"></a><span class="co">#&gt; Coefficients:</span></span>
-<span id="cb3-144"><a href="#cb3-144" tabindex="-1"></a><span class="co">#&gt;           (Intercept)           tx_init_bas1               followup  </span></span>
-<span id="cb3-145"><a href="#cb3-145" tabindex="-1"></a><span class="co">#&gt;            -7.123e+00              8.728e-02              3.766e-02  </span></span>
-<span id="cb3-146"><a href="#cb3-146" tabindex="-1"></a><span class="co">#&gt;           followup_sq                  trial               trial_sq  </span></span>
-<span id="cb3-147"><a href="#cb3-147" tabindex="-1"></a><span class="co">#&gt;            -9.976e-07              5.440e-02              6.127e-04  </span></span>
-<span id="cb3-148"><a href="#cb3-148" tabindex="-1"></a><span class="co">#&gt;                   sex                  N_bas                  L_bas  </span></span>
-<span id="cb3-149"><a href="#cb3-149" tabindex="-1"></a><span class="co">#&gt;             1.821e-02              8.177e-05             -2.843e-02  </span></span>
-<span id="cb3-150"><a href="#cb3-150" tabindex="-1"></a><span class="co">#&gt;                 P_bas  tx_init_bas1:followup  </span></span>
-<span id="cb3-151"><a href="#cb3-151" tabindex="-1"></a><span class="co">#&gt;             2.211e-01              4.661e-03  </span></span>
-<span id="cb3-152"><a href="#cb3-152" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb3-153"><a href="#cb3-153" tabindex="-1"></a><span class="co">#&gt; $`1`[[11]]</span></span>
+<span id="cb3-123"><a href="#cb3-123" tabindex="-1"></a><span class="co">#&gt; $`1`[[6]]</span></span>
+<span id="cb3-124"><a href="#cb3-124" tabindex="-1"></a><span class="co">#&gt; Generalized linear model</span></span>
+<span id="cb3-125"><a href="#cb3-125" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-126"><a href="#cb3-126" tabindex="-1"></a><span class="co">#&gt; Call:</span></span>
+<span id="cb3-127"><a href="#cb3-127" tabindex="-1"></a><span class="co">#&gt; fastglm.default(x = X, y = y, family = family, start = start, </span></span>
+<span id="cb3-128"><a href="#cb3-128" tabindex="-1"></a><span class="co">#&gt;     method = params@fastglm.method)</span></span>
+<span id="cb3-129"><a href="#cb3-129" tabindex="-1"></a><span class="co">#&gt; Family: quasibinomial (logit link)</span></span>
+<span id="cb3-130"><a href="#cb3-130" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-131"><a href="#cb3-131" tabindex="-1"></a><span class="co">#&gt; Coefficients:</span></span>
+<span id="cb3-132"><a href="#cb3-132" tabindex="-1"></a><span class="co">#&gt;                         Estimate</span></span>
+<span id="cb3-133"><a href="#cb3-133" tabindex="-1"></a><span class="co">#&gt; (Intercept)           -7.6406240</span></span>
+<span id="cb3-134"><a href="#cb3-134" tabindex="-1"></a><span class="co">#&gt; tx_init_bas1          -0.1156940</span></span>
+<span id="cb3-135"><a href="#cb3-135" tabindex="-1"></a><span class="co">#&gt; followup               0.0389073</span></span>
+<span id="cb3-136"><a href="#cb3-136" tabindex="-1"></a><span class="co">#&gt; followup_sq           -0.0002795</span></span>
+<span id="cb3-137"><a href="#cb3-137" tabindex="-1"></a><span class="co">#&gt; trial                  0.0742193</span></span>
+<span id="cb3-138"><a href="#cb3-138" tabindex="-1"></a><span class="co">#&gt; trial_sq               0.0004675</span></span>
+<span id="cb3-139"><a href="#cb3-139" tabindex="-1"></a><span class="co">#&gt; sex                    0.3281369</span></span>
+<span id="cb3-140"><a href="#cb3-140" tabindex="-1"></a><span class="co">#&gt; N_bas                  0.0083933</span></span>
+<span id="cb3-141"><a href="#cb3-141" tabindex="-1"></a><span class="co">#&gt; L_bas                 -0.1784712</span></span>
+<span id="cb3-142"><a href="#cb3-142" tabindex="-1"></a><span class="co">#&gt; P_bas                  0.2912902</span></span>
+<span id="cb3-143"><a href="#cb3-143" tabindex="-1"></a><span class="co">#&gt; tx_init_bas1:followup  0.0030521</span></span>
+<span id="cb3-144"><a href="#cb3-144" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-145"><a href="#cb3-145" tabindex="-1"></a><span class="co">#&gt; Convergence: converged (4 iterations)</span></span>
+<span id="cb3-146"><a href="#cb3-146" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-147"><a href="#cb3-147" tabindex="-1"></a><span class="co">#&gt; $`1`[[7]]</span></span>
+<span id="cb3-148"><a href="#cb3-148" tabindex="-1"></a><span class="co">#&gt; Generalized linear model</span></span>
+<span id="cb3-149"><a href="#cb3-149" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-150"><a href="#cb3-150" tabindex="-1"></a><span class="co">#&gt; Call:</span></span>
+<span id="cb3-151"><a href="#cb3-151" tabindex="-1"></a><span class="co">#&gt; fastglm.default(x = X, y = y, family = family, start = start, </span></span>
+<span id="cb3-152"><a href="#cb3-152" tabindex="-1"></a><span class="co">#&gt;     method = params@fastglm.method)</span></span>
+<span id="cb3-153"><a href="#cb3-153" tabindex="-1"></a><span class="co">#&gt; Family: quasibinomial (logit link)</span></span>
 <span id="cb3-154"><a href="#cb3-154" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb3-155"><a href="#cb3-155" tabindex="-1"></a><span class="co">#&gt; Call:  fastglm.default(x = X, y = y, family = family, start = start, </span></span>
-<span id="cb3-156"><a href="#cb3-156" tabindex="-1"></a><span class="co">#&gt;     method = params@fastglm.method)</span></span>
-<span id="cb3-157"><a href="#cb3-157" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb3-158"><a href="#cb3-158" tabindex="-1"></a><span class="co">#&gt; Coefficients:</span></span>
-<span id="cb3-159"><a href="#cb3-159" tabindex="-1"></a><span class="co">#&gt;           (Intercept)           tx_init_bas1               followup  </span></span>
-<span id="cb3-160"><a href="#cb3-160" tabindex="-1"></a><span class="co">#&gt;            -2.201e+00              8.844e-02              2.223e-02  </span></span>
-<span id="cb3-161"><a href="#cb3-161" tabindex="-1"></a><span class="co">#&gt;           followup_sq                  trial               trial_sq  </span></span>
-<span id="cb3-162"><a href="#cb3-162" tabindex="-1"></a><span class="co">#&gt;             8.478e-05             -4.554e-02              1.403e-03  </span></span>
-<span id="cb3-163"><a href="#cb3-163" tabindex="-1"></a><span class="co">#&gt;                   sex                  N_bas                  L_bas  </span></span>
-<span id="cb3-164"><a href="#cb3-164" tabindex="-1"></a><span class="co">#&gt;             9.105e-02              3.699e-03             -1.426e-01  </span></span>
-<span id="cb3-165"><a href="#cb3-165" tabindex="-1"></a><span class="co">#&gt;                 P_bas  tx_init_bas1:followup  </span></span>
-<span id="cb3-166"><a href="#cb3-166" tabindex="-1"></a><span class="co">#&gt;            -2.769e-01              8.158e-03  </span></span>
-<span id="cb3-167"><a href="#cb3-167" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb3-168"><a href="#cb3-168" tabindex="-1"></a><span class="co">#&gt; $`1`[[12]]</span></span>
-<span id="cb3-169"><a href="#cb3-169" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb3-170"><a href="#cb3-170" tabindex="-1"></a><span class="co">#&gt; Call:  fastglm.default(x = X, y = y, family = family, start = start, </span></span>
-<span id="cb3-171"><a href="#cb3-171" tabindex="-1"></a><span class="co">#&gt;     method = params@fastglm.method)</span></span>
-<span id="cb3-172"><a href="#cb3-172" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb3-173"><a href="#cb3-173" tabindex="-1"></a><span class="co">#&gt; Coefficients:</span></span>
-<span id="cb3-174"><a href="#cb3-174" tabindex="-1"></a><span class="co">#&gt;           (Intercept)           tx_init_bas1               followup  </span></span>
-<span id="cb3-175"><a href="#cb3-175" tabindex="-1"></a><span class="co">#&gt;            -8.099e+00              4.642e-02              2.612e-02  </span></span>
-<span id="cb3-176"><a href="#cb3-176" tabindex="-1"></a><span class="co">#&gt;           followup_sq                  trial               trial_sq  </span></span>
-<span id="cb3-177"><a href="#cb3-177" tabindex="-1"></a><span class="co">#&gt;            -2.194e-05              6.413e-02              6.372e-04  </span></span>
-<span id="cb3-178"><a href="#cb3-178" tabindex="-1"></a><span class="co">#&gt;                   sex                  N_bas                  L_bas  </span></span>
-<span id="cb3-179"><a href="#cb3-179" tabindex="-1"></a><span class="co">#&gt;             1.690e-01              5.351e-03             -4.436e-02  </span></span>
-<span id="cb3-180"><a href="#cb3-180" tabindex="-1"></a><span class="co">#&gt;                 P_bas  tx_init_bas1:followup  </span></span>
-<span id="cb3-181"><a href="#cb3-181" tabindex="-1"></a><span class="co">#&gt;             3.349e-01              7.994e-03  </span></span>
-<span id="cb3-182"><a href="#cb3-182" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb3-183"><a href="#cb3-183" tabindex="-1"></a><span class="co">#&gt; $`1`[[13]]</span></span>
-<span id="cb3-184"><a href="#cb3-184" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb3-185"><a href="#cb3-185" tabindex="-1"></a><span class="co">#&gt; Call:  fastglm.default(x = X, y = y, family = family, start = start, </span></span>
-<span id="cb3-186"><a href="#cb3-186" tabindex="-1"></a><span class="co">#&gt;     method = params@fastglm.method)</span></span>
-<span id="cb3-187"><a href="#cb3-187" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb3-188"><a href="#cb3-188" tabindex="-1"></a><span class="co">#&gt; Coefficients:</span></span>
-<span id="cb3-189"><a href="#cb3-189" tabindex="-1"></a><span class="co">#&gt;           (Intercept)           tx_init_bas1               followup  </span></span>
-<span id="cb3-190"><a href="#cb3-190" tabindex="-1"></a><span class="co">#&gt;            -9.0555175              0.6478047              0.0542168  </span></span>
-<span id="cb3-191"><a href="#cb3-191" tabindex="-1"></a><span class="co">#&gt;           followup_sq                  trial               trial_sq  </span></span>
-<span id="cb3-192"><a href="#cb3-192" tabindex="-1"></a><span class="co">#&gt;            -0.0004703              0.0799784              0.0001404  </span></span>
-<span id="cb3-193"><a href="#cb3-193" tabindex="-1"></a><span class="co">#&gt;                   sex                  N_bas                  L_bas  </span></span>
-<span id="cb3-194"><a href="#cb3-194" tabindex="-1"></a><span class="co">#&gt;             0.2240107              0.0037200              0.0968174  </span></span>
-<span id="cb3-195"><a href="#cb3-195" tabindex="-1"></a><span class="co">#&gt;                 P_bas  tx_init_bas1:followup  </span></span>
-<span id="cb3-196"><a href="#cb3-196" tabindex="-1"></a><span class="co">#&gt;             0.3840352             -0.0119769  </span></span>
+<span id="cb3-155"><a href="#cb3-155" tabindex="-1"></a><span class="co">#&gt; Coefficients:</span></span>
+<span id="cb3-156"><a href="#cb3-156" tabindex="-1"></a><span class="co">#&gt;                         Estimate</span></span>
+<span id="cb3-157"><a href="#cb3-157" tabindex="-1"></a><span class="co">#&gt; (Intercept)           -9.0018102</span></span>
+<span id="cb3-158"><a href="#cb3-158" tabindex="-1"></a><span class="co">#&gt; tx_init_bas1           0.3579004</span></span>
+<span id="cb3-159"><a href="#cb3-159" tabindex="-1"></a><span class="co">#&gt; followup               0.0317738</span></span>
+<span id="cb3-160"><a href="#cb3-160" tabindex="-1"></a><span class="co">#&gt; followup_sq           -0.0001707</span></span>
+<span id="cb3-161"><a href="#cb3-161" tabindex="-1"></a><span class="co">#&gt; trial                  0.0776669</span></span>
+<span id="cb3-162"><a href="#cb3-162" tabindex="-1"></a><span class="co">#&gt; trial_sq               0.0004174</span></span>
+<span id="cb3-163"><a href="#cb3-163" tabindex="-1"></a><span class="co">#&gt; sex                    0.0955384</span></span>
+<span id="cb3-164"><a href="#cb3-164" tabindex="-1"></a><span class="co">#&gt; N_bas                  0.0056463</span></span>
+<span id="cb3-165"><a href="#cb3-165" tabindex="-1"></a><span class="co">#&gt; L_bas                 -0.0122759</span></span>
+<span id="cb3-166"><a href="#cb3-166" tabindex="-1"></a><span class="co">#&gt; P_bas                  0.4311688</span></span>
+<span id="cb3-167"><a href="#cb3-167" tabindex="-1"></a><span class="co">#&gt; tx_init_bas1:followup -0.0042654</span></span>
+<span id="cb3-168"><a href="#cb3-168" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-169"><a href="#cb3-169" tabindex="-1"></a><span class="co">#&gt; Convergence: converged (3 iterations)</span></span>
+<span id="cb3-170"><a href="#cb3-170" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-171"><a href="#cb3-171" tabindex="-1"></a><span class="co">#&gt; $`1`[[8]]</span></span>
+<span id="cb3-172"><a href="#cb3-172" tabindex="-1"></a><span class="co">#&gt; Generalized linear model</span></span>
+<span id="cb3-173"><a href="#cb3-173" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-174"><a href="#cb3-174" tabindex="-1"></a><span class="co">#&gt; Call:</span></span>
+<span id="cb3-175"><a href="#cb3-175" tabindex="-1"></a><span class="co">#&gt; fastglm.default(x = X, y = y, family = family, start = start, </span></span>
+<span id="cb3-176"><a href="#cb3-176" tabindex="-1"></a><span class="co">#&gt;     method = params@fastglm.method)</span></span>
+<span id="cb3-177"><a href="#cb3-177" tabindex="-1"></a><span class="co">#&gt; Family: quasibinomial (logit link)</span></span>
+<span id="cb3-178"><a href="#cb3-178" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-179"><a href="#cb3-179" tabindex="-1"></a><span class="co">#&gt; Coefficients:</span></span>
+<span id="cb3-180"><a href="#cb3-180" tabindex="-1"></a><span class="co">#&gt;                        Estimate</span></span>
+<span id="cb3-181"><a href="#cb3-181" tabindex="-1"></a><span class="co">#&gt; (Intercept)           -4.217360</span></span>
+<span id="cb3-182"><a href="#cb3-182" tabindex="-1"></a><span class="co">#&gt; tx_init_bas1           0.224571</span></span>
+<span id="cb3-183"><a href="#cb3-183" tabindex="-1"></a><span class="co">#&gt; followup               0.047272</span></span>
+<span id="cb3-184"><a href="#cb3-184" tabindex="-1"></a><span class="co">#&gt; followup_sq           -0.000149</span></span>
+<span id="cb3-185"><a href="#cb3-185" tabindex="-1"></a><span class="co">#&gt; trial                 -0.009824</span></span>
+<span id="cb3-186"><a href="#cb3-186" tabindex="-1"></a><span class="co">#&gt; trial_sq               0.001069</span></span>
+<span id="cb3-187"><a href="#cb3-187" tabindex="-1"></a><span class="co">#&gt; sex                    0.275748</span></span>
+<span id="cb3-188"><a href="#cb3-188" tabindex="-1"></a><span class="co">#&gt; N_bas                  0.004007</span></span>
+<span id="cb3-189"><a href="#cb3-189" tabindex="-1"></a><span class="co">#&gt; L_bas                  0.065621</span></span>
+<span id="cb3-190"><a href="#cb3-190" tabindex="-1"></a><span class="co">#&gt; P_bas                 -0.122678</span></span>
+<span id="cb3-191"><a href="#cb3-191" tabindex="-1"></a><span class="co">#&gt; tx_init_bas1:followup -0.004013</span></span>
+<span id="cb3-192"><a href="#cb3-192" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-193"><a href="#cb3-193" tabindex="-1"></a><span class="co">#&gt; Convergence: converged (4 iterations)</span></span>
+<span id="cb3-194"><a href="#cb3-194" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-195"><a href="#cb3-195" tabindex="-1"></a><span class="co">#&gt; $`1`[[9]]</span></span>
+<span id="cb3-196"><a href="#cb3-196" tabindex="-1"></a><span class="co">#&gt; Generalized linear model</span></span>
 <span id="cb3-197"><a href="#cb3-197" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb3-198"><a href="#cb3-198" tabindex="-1"></a><span class="co">#&gt; $`1`[[14]]</span></span>
-<span id="cb3-199"><a href="#cb3-199" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb3-200"><a href="#cb3-200" tabindex="-1"></a><span class="co">#&gt; Call:  fastglm.default(x = X, y = y, family = family, start = start, </span></span>
-<span id="cb3-201"><a href="#cb3-201" tabindex="-1"></a><span class="co">#&gt;     method = params@fastglm.method)</span></span>
+<span id="cb3-198"><a href="#cb3-198" tabindex="-1"></a><span class="co">#&gt; Call:</span></span>
+<span id="cb3-199"><a href="#cb3-199" tabindex="-1"></a><span class="co">#&gt; fastglm.default(x = X, y = y, family = family, start = start, </span></span>
+<span id="cb3-200"><a href="#cb3-200" tabindex="-1"></a><span class="co">#&gt;     method = params@fastglm.method)</span></span>
+<span id="cb3-201"><a href="#cb3-201" tabindex="-1"></a><span class="co">#&gt; Family: quasibinomial (logit link)</span></span>
 <span id="cb3-202"><a href="#cb3-202" tabindex="-1"></a><span class="co">#&gt; </span></span>
 <span id="cb3-203"><a href="#cb3-203" tabindex="-1"></a><span class="co">#&gt; Coefficients:</span></span>
-<span id="cb3-204"><a href="#cb3-204" tabindex="-1"></a><span class="co">#&gt;           (Intercept)           tx_init_bas1               followup  </span></span>
-<span id="cb3-205"><a href="#cb3-205" tabindex="-1"></a><span class="co">#&gt;            -1.046e+01              6.029e-01              5.089e-02  </span></span>
-<span id="cb3-206"><a href="#cb3-206" tabindex="-1"></a><span class="co">#&gt;           followup_sq                  trial               trial_sq  </span></span>
-<span id="cb3-207"><a href="#cb3-207" tabindex="-1"></a><span class="co">#&gt;            -3.486e-04              1.072e-01              1.740e-04  </span></span>
-<span id="cb3-208"><a href="#cb3-208" tabindex="-1"></a><span class="co">#&gt;                   sex                  N_bas                  L_bas  </span></span>
-<span id="cb3-209"><a href="#cb3-209" tabindex="-1"></a><span class="co">#&gt;             1.096e-01              4.194e-03             -5.617e-02  </span></span>
-<span id="cb3-210"><a href="#cb3-210" tabindex="-1"></a><span class="co">#&gt;                 P_bas  tx_init_bas1:followup  </span></span>
-<span id="cb3-211"><a href="#cb3-211" tabindex="-1"></a><span class="co">#&gt;             5.530e-01             -1.541e-02  </span></span>
-<span id="cb3-212"><a href="#cb3-212" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb3-213"><a href="#cb3-213" tabindex="-1"></a><span class="co">#&gt; $`1`[[15]]</span></span>
-<span id="cb3-214"><a href="#cb3-214" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb3-215"><a href="#cb3-215" tabindex="-1"></a><span class="co">#&gt; Call:  fastglm.default(x = X, y = y, family = family, start = start, </span></span>
-<span id="cb3-216"><a href="#cb3-216" tabindex="-1"></a><span class="co">#&gt;     method = params@fastglm.method)</span></span>
-<span id="cb3-217"><a href="#cb3-217" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb3-218"><a href="#cb3-218" tabindex="-1"></a><span class="co">#&gt; Coefficients:</span></span>
-<span id="cb3-219"><a href="#cb3-219" tabindex="-1"></a><span class="co">#&gt;           (Intercept)           tx_init_bas1               followup  </span></span>
-<span id="cb3-220"><a href="#cb3-220" tabindex="-1"></a><span class="co">#&gt;            -9.4339042              0.3195517              0.0446209  </span></span>
-<span id="cb3-221"><a href="#cb3-221" tabindex="-1"></a><span class="co">#&gt;           followup_sq                  trial               trial_sq  </span></span>
-<span id="cb3-222"><a href="#cb3-222" tabindex="-1"></a><span class="co">#&gt;            -0.0001962              0.0984771              0.0001429  </span></span>
-<span id="cb3-223"><a href="#cb3-223" tabindex="-1"></a><span class="co">#&gt;                   sex                  N_bas                  L_bas  </span></span>
-<span id="cb3-224"><a href="#cb3-224" tabindex="-1"></a><span class="co">#&gt;             0.0860115              0.0016125             -0.0215202  </span></span>
-<span id="cb3-225"><a href="#cb3-225" tabindex="-1"></a><span class="co">#&gt;                 P_bas  tx_init_bas1:followup  </span></span>
-<span id="cb3-226"><a href="#cb3-226" tabindex="-1"></a><span class="co">#&gt;             0.4390679             -0.0090178  </span></span>
-<span id="cb3-227"><a href="#cb3-227" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb3-228"><a href="#cb3-228" tabindex="-1"></a><span class="co">#&gt; $`1`[[16]]</span></span>
-<span id="cb3-229"><a href="#cb3-229" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb3-230"><a href="#cb3-230" tabindex="-1"></a><span class="co">#&gt; Call:  fastglm.default(x = X, y = y, family = family, start = start, </span></span>
-<span id="cb3-231"><a href="#cb3-231" tabindex="-1"></a><span class="co">#&gt;     method = params@fastglm.method)</span></span>
-<span id="cb3-232"><a href="#cb3-232" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb3-233"><a href="#cb3-233" tabindex="-1"></a><span class="co">#&gt; Coefficients:</span></span>
-<span id="cb3-234"><a href="#cb3-234" tabindex="-1"></a><span class="co">#&gt;           (Intercept)           tx_init_bas1               followup  </span></span>
-<span id="cb3-235"><a href="#cb3-235" tabindex="-1"></a><span class="co">#&gt;            -2.5128968              0.2105845              0.0342825  </span></span>
-<span id="cb3-236"><a href="#cb3-236" tabindex="-1"></a><span class="co">#&gt;           followup_sq                  trial               trial_sq  </span></span>
-<span id="cb3-237"><a href="#cb3-237" tabindex="-1"></a><span class="co">#&gt;            -0.0002374             -0.0369591              0.0008865  </span></span>
-<span id="cb3-238"><a href="#cb3-238" tabindex="-1"></a><span class="co">#&gt;                   sex                  N_bas                  L_bas  </span></span>
-<span id="cb3-239"><a href="#cb3-239" tabindex="-1"></a><span class="co">#&gt;             0.1569439              0.0085729              0.1120179  </span></span>
-<span id="cb3-240"><a href="#cb3-240" tabindex="-1"></a><span class="co">#&gt;                 P_bas  tx_init_bas1:followup  </span></span>
-<span id="cb3-241"><a href="#cb3-241" tabindex="-1"></a><span class="co">#&gt;            -0.2619360             -0.0023137  </span></span>
+<span id="cb3-204"><a href="#cb3-204" tabindex="-1"></a><span class="co">#&gt;                         Estimate</span></span>
+<span id="cb3-205"><a href="#cb3-205" tabindex="-1"></a><span class="co">#&gt; (Intercept)           -4.536e+00</span></span>
+<span id="cb3-206"><a href="#cb3-206" tabindex="-1"></a><span class="co">#&gt; tx_init_bas1           1.509e-01</span></span>
+<span id="cb3-207"><a href="#cb3-207" tabindex="-1"></a><span class="co">#&gt; followup               3.540e-02</span></span>
+<span id="cb3-208"><a href="#cb3-208" tabindex="-1"></a><span class="co">#&gt; followup_sq           -6.786e-05</span></span>
+<span id="cb3-209"><a href="#cb3-209" tabindex="-1"></a><span class="co">#&gt; trial                  1.980e-03</span></span>
+<span id="cb3-210"><a href="#cb3-210" tabindex="-1"></a><span class="co">#&gt; trial_sq               8.863e-04</span></span>
+<span id="cb3-211"><a href="#cb3-211" tabindex="-1"></a><span class="co">#&gt; sex                    1.457e-01</span></span>
+<span id="cb3-212"><a href="#cb3-212" tabindex="-1"></a><span class="co">#&gt; N_bas                  7.400e-03</span></span>
+<span id="cb3-213"><a href="#cb3-213" tabindex="-1"></a><span class="co">#&gt; L_bas                 -3.109e-02</span></span>
+<span id="cb3-214"><a href="#cb3-214" tabindex="-1"></a><span class="co">#&gt; P_bas                 -6.592e-02</span></span>
+<span id="cb3-215"><a href="#cb3-215" tabindex="-1"></a><span class="co">#&gt; tx_init_bas1:followup -4.370e-03</span></span>
+<span id="cb3-216"><a href="#cb3-216" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-217"><a href="#cb3-217" tabindex="-1"></a><span class="co">#&gt; Convergence: converged (3 iterations)</span></span>
+<span id="cb3-218"><a href="#cb3-218" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-219"><a href="#cb3-219" tabindex="-1"></a><span class="co">#&gt; $`1`[[10]]</span></span>
+<span id="cb3-220"><a href="#cb3-220" tabindex="-1"></a><span class="co">#&gt; Generalized linear model</span></span>
+<span id="cb3-221"><a href="#cb3-221" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-222"><a href="#cb3-222" tabindex="-1"></a><span class="co">#&gt; Call:</span></span>
+<span id="cb3-223"><a href="#cb3-223" tabindex="-1"></a><span class="co">#&gt; fastglm.default(x = X, y = y, family = family, start = start, </span></span>
+<span id="cb3-224"><a href="#cb3-224" tabindex="-1"></a><span class="co">#&gt;     method = params@fastglm.method)</span></span>
+<span id="cb3-225"><a href="#cb3-225" tabindex="-1"></a><span class="co">#&gt; Family: quasibinomial (logit link)</span></span>
+<span id="cb3-226"><a href="#cb3-226" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-227"><a href="#cb3-227" tabindex="-1"></a><span class="co">#&gt; Coefficients:</span></span>
+<span id="cb3-228"><a href="#cb3-228" tabindex="-1"></a><span class="co">#&gt;                         Estimate</span></span>
+<span id="cb3-229"><a href="#cb3-229" tabindex="-1"></a><span class="co">#&gt; (Intercept)           -7.123e+00</span></span>
+<span id="cb3-230"><a href="#cb3-230" tabindex="-1"></a><span class="co">#&gt; tx_init_bas1           8.728e-02</span></span>
+<span id="cb3-231"><a href="#cb3-231" tabindex="-1"></a><span class="co">#&gt; followup               3.766e-02</span></span>
+<span id="cb3-232"><a href="#cb3-232" tabindex="-1"></a><span class="co">#&gt; followup_sq           -9.976e-07</span></span>
+<span id="cb3-233"><a href="#cb3-233" tabindex="-1"></a><span class="co">#&gt; trial                  5.440e-02</span></span>
+<span id="cb3-234"><a href="#cb3-234" tabindex="-1"></a><span class="co">#&gt; trial_sq               6.127e-04</span></span>
+<span id="cb3-235"><a href="#cb3-235" tabindex="-1"></a><span class="co">#&gt; sex                    1.821e-02</span></span>
+<span id="cb3-236"><a href="#cb3-236" tabindex="-1"></a><span class="co">#&gt; N_bas                  8.177e-05</span></span>
+<span id="cb3-237"><a href="#cb3-237" tabindex="-1"></a><span class="co">#&gt; L_bas                 -2.843e-02</span></span>
+<span id="cb3-238"><a href="#cb3-238" tabindex="-1"></a><span class="co">#&gt; P_bas                  2.211e-01</span></span>
+<span id="cb3-239"><a href="#cb3-239" tabindex="-1"></a><span class="co">#&gt; tx_init_bas1:followup  4.661e-03</span></span>
+<span id="cb3-240"><a href="#cb3-240" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-241"><a href="#cb3-241" tabindex="-1"></a><span class="co">#&gt; Convergence: converged (4 iterations)</span></span>
 <span id="cb3-242"><a href="#cb3-242" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb3-243"><a href="#cb3-243" tabindex="-1"></a><span class="co">#&gt; $`1`[[17]]</span></span>
-<span id="cb3-244"><a href="#cb3-244" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb3-245"><a href="#cb3-245" tabindex="-1"></a><span class="co">#&gt; Call:  fastglm.default(x = X, y = y, family = family, start = start, </span></span>
-<span id="cb3-246"><a href="#cb3-246" tabindex="-1"></a><span class="co">#&gt;     method = params@fastglm.method)</span></span>
-<span id="cb3-247"><a href="#cb3-247" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb3-248"><a href="#cb3-248" tabindex="-1"></a><span class="co">#&gt; Coefficients:</span></span>
-<span id="cb3-249"><a href="#cb3-249" tabindex="-1"></a><span class="co">#&gt;           (Intercept)           tx_init_bas1               followup  </span></span>
-<span id="cb3-250"><a href="#cb3-250" tabindex="-1"></a><span class="co">#&gt;            -6.124e+00              7.368e-02              2.219e-02  </span></span>
-<span id="cb3-251"><a href="#cb3-251" tabindex="-1"></a><span class="co">#&gt;           followup_sq                  trial               trial_sq  </span></span>
-<span id="cb3-252"><a href="#cb3-252" tabindex="-1"></a><span class="co">#&gt;             3.226e-06              2.556e-02              6.103e-04  </span></span>
-<span id="cb3-253"><a href="#cb3-253" tabindex="-1"></a><span class="co">#&gt;                   sex                  N_bas                  L_bas  </span></span>
-<span id="cb3-254"><a href="#cb3-254" tabindex="-1"></a><span class="co">#&gt;             2.588e-01              5.984e-03              1.137e-01  </span></span>
-<span id="cb3-255"><a href="#cb3-255" tabindex="-1"></a><span class="co">#&gt;                 P_bas  tx_init_bas1:followup  </span></span>
-<span id="cb3-256"><a href="#cb3-256" tabindex="-1"></a><span class="co">#&gt;             1.317e-01              6.115e-03  </span></span>
-<span id="cb3-257"><a href="#cb3-257" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb3-258"><a href="#cb3-258" tabindex="-1"></a><span class="co">#&gt; $`1`[[18]]</span></span>
-<span id="cb3-259"><a href="#cb3-259" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb3-260"><a href="#cb3-260" tabindex="-1"></a><span class="co">#&gt; Call:  fastglm.default(x = X, y = y, family = family, start = start, </span></span>
-<span id="cb3-261"><a href="#cb3-261" tabindex="-1"></a><span class="co">#&gt;     method = params@fastglm.method)</span></span>
-<span id="cb3-262"><a href="#cb3-262" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb3-263"><a href="#cb3-263" tabindex="-1"></a><span class="co">#&gt; Coefficients:</span></span>
-<span id="cb3-264"><a href="#cb3-264" tabindex="-1"></a><span class="co">#&gt;           (Intercept)           tx_init_bas1               followup  </span></span>
-<span id="cb3-265"><a href="#cb3-265" tabindex="-1"></a><span class="co">#&gt;            -6.3051565              0.4621448              0.0446341  </span></span>
-<span id="cb3-266"><a href="#cb3-266" tabindex="-1"></a><span class="co">#&gt;           followup_sq                  trial               trial_sq  </span></span>
-<span id="cb3-267"><a href="#cb3-267" tabindex="-1"></a><span class="co">#&gt;            -0.0001721              0.0389188              0.0006612  </span></span>
-<span id="cb3-268"><a href="#cb3-268" tabindex="-1"></a><span class="co">#&gt;                   sex                  N_bas                  L_bas  </span></span>
-<span id="cb3-269"><a href="#cb3-269" tabindex="-1"></a><span class="co">#&gt;            -0.0825751              0.0035661             -0.1198744  </span></span>
-<span id="cb3-270"><a href="#cb3-270" tabindex="-1"></a><span class="co">#&gt;                 P_bas  tx_init_bas1:followup  </span></span>
-<span id="cb3-271"><a href="#cb3-271" tabindex="-1"></a><span class="co">#&gt;             0.1311997             -0.0090016  </span></span>
-<span id="cb3-272"><a href="#cb3-272" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb3-273"><a href="#cb3-273" tabindex="-1"></a><span class="co">#&gt; $`1`[[19]]</span></span>
+<span id="cb3-243"><a href="#cb3-243" tabindex="-1"></a><span class="co">#&gt; $`1`[[11]]</span></span>
+<span id="cb3-244"><a href="#cb3-244" tabindex="-1"></a><span class="co">#&gt; Generalized linear model</span></span>
+<span id="cb3-245"><a href="#cb3-245" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-246"><a href="#cb3-246" tabindex="-1"></a><span class="co">#&gt; Call:</span></span>
+<span id="cb3-247"><a href="#cb3-247" tabindex="-1"></a><span class="co">#&gt; fastglm.default(x = X, y = y, family = family, start = start, </span></span>
+<span id="cb3-248"><a href="#cb3-248" tabindex="-1"></a><span class="co">#&gt;     method = params@fastglm.method)</span></span>
+<span id="cb3-249"><a href="#cb3-249" tabindex="-1"></a><span class="co">#&gt; Family: quasibinomial (logit link)</span></span>
+<span id="cb3-250"><a href="#cb3-250" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-251"><a href="#cb3-251" tabindex="-1"></a><span class="co">#&gt; Coefficients:</span></span>
+<span id="cb3-252"><a href="#cb3-252" tabindex="-1"></a><span class="co">#&gt;                         Estimate</span></span>
+<span id="cb3-253"><a href="#cb3-253" tabindex="-1"></a><span class="co">#&gt; (Intercept)           -2.201e+00</span></span>
+<span id="cb3-254"><a href="#cb3-254" tabindex="-1"></a><span class="co">#&gt; tx_init_bas1           8.844e-02</span></span>
+<span id="cb3-255"><a href="#cb3-255" tabindex="-1"></a><span class="co">#&gt; followup               2.223e-02</span></span>
+<span id="cb3-256"><a href="#cb3-256" tabindex="-1"></a><span class="co">#&gt; followup_sq            8.478e-05</span></span>
+<span id="cb3-257"><a href="#cb3-257" tabindex="-1"></a><span class="co">#&gt; trial                 -4.554e-02</span></span>
+<span id="cb3-258"><a href="#cb3-258" tabindex="-1"></a><span class="co">#&gt; trial_sq               1.403e-03</span></span>
+<span id="cb3-259"><a href="#cb3-259" tabindex="-1"></a><span class="co">#&gt; sex                    9.105e-02</span></span>
+<span id="cb3-260"><a href="#cb3-260" tabindex="-1"></a><span class="co">#&gt; N_bas                  3.699e-03</span></span>
+<span id="cb3-261"><a href="#cb3-261" tabindex="-1"></a><span class="co">#&gt; L_bas                 -1.426e-01</span></span>
+<span id="cb3-262"><a href="#cb3-262" tabindex="-1"></a><span class="co">#&gt; P_bas                 -2.769e-01</span></span>
+<span id="cb3-263"><a href="#cb3-263" tabindex="-1"></a><span class="co">#&gt; tx_init_bas1:followup  8.158e-03</span></span>
+<span id="cb3-264"><a href="#cb3-264" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-265"><a href="#cb3-265" tabindex="-1"></a><span class="co">#&gt; Convergence: converged (3 iterations)</span></span>
+<span id="cb3-266"><a href="#cb3-266" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-267"><a href="#cb3-267" tabindex="-1"></a><span class="co">#&gt; $`1`[[12]]</span></span>
+<span id="cb3-268"><a href="#cb3-268" tabindex="-1"></a><span class="co">#&gt; Generalized linear model</span></span>
+<span id="cb3-269"><a href="#cb3-269" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-270"><a href="#cb3-270" tabindex="-1"></a><span class="co">#&gt; Call:</span></span>
+<span id="cb3-271"><a href="#cb3-271" tabindex="-1"></a><span class="co">#&gt; fastglm.default(x = X, y = y, family = family, start = start, </span></span>
+<span id="cb3-272"><a href="#cb3-272" tabindex="-1"></a><span class="co">#&gt;     method = params@fastglm.method)</span></span>
+<span id="cb3-273"><a href="#cb3-273" tabindex="-1"></a><span class="co">#&gt; Family: quasibinomial (logit link)</span></span>
 <span id="cb3-274"><a href="#cb3-274" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb3-275"><a href="#cb3-275" tabindex="-1"></a><span class="co">#&gt; Call:  fastglm.default(x = X, y = y, family = family, start = start, </span></span>
-<span id="cb3-276"><a href="#cb3-276" tabindex="-1"></a><span class="co">#&gt;     method = params@fastglm.method)</span></span>
-<span id="cb3-277"><a href="#cb3-277" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb3-278"><a href="#cb3-278" tabindex="-1"></a><span class="co">#&gt; Coefficients:</span></span>
-<span id="cb3-279"><a href="#cb3-279" tabindex="-1"></a><span class="co">#&gt;           (Intercept)           tx_init_bas1               followup  </span></span>
-<span id="cb3-280"><a href="#cb3-280" tabindex="-1"></a><span class="co">#&gt;            -8.471e+00              2.708e-01              4.048e-02  </span></span>
-<span id="cb3-281"><a href="#cb3-281" tabindex="-1"></a><span class="co">#&gt;           followup_sq                  trial               trial_sq  </span></span>
-<span id="cb3-282"><a href="#cb3-282" tabindex="-1"></a><span class="co">#&gt;            -8.973e-05              6.878e-02              4.768e-04  </span></span>
-<span id="cb3-283"><a href="#cb3-283" tabindex="-1"></a><span class="co">#&gt;                   sex                  N_bas                  L_bas  </span></span>
-<span id="cb3-284"><a href="#cb3-284" tabindex="-1"></a><span class="co">#&gt;             1.661e-01              2.092e-03              6.857e-02  </span></span>
-<span id="cb3-285"><a href="#cb3-285" tabindex="-1"></a><span class="co">#&gt;                 P_bas  tx_init_bas1:followup  </span></span>
-<span id="cb3-286"><a href="#cb3-286" tabindex="-1"></a><span class="co">#&gt;             3.510e-01             -5.788e-03  </span></span>
-<span id="cb3-287"><a href="#cb3-287" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb3-288"><a href="#cb3-288" tabindex="-1"></a><span class="co">#&gt; $`1`[[20]]</span></span>
-<span id="cb3-289"><a href="#cb3-289" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb3-290"><a href="#cb3-290" tabindex="-1"></a><span class="co">#&gt; Call:  fastglm.default(x = X, y = y, family = family, start = start, </span></span>
-<span id="cb3-291"><a href="#cb3-291" tabindex="-1"></a><span class="co">#&gt;     method = params@fastglm.method)</span></span>
-<span id="cb3-292"><a href="#cb3-292" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb3-293"><a href="#cb3-293" tabindex="-1"></a><span class="co">#&gt; Coefficients:</span></span>
-<span id="cb3-294"><a href="#cb3-294" tabindex="-1"></a><span class="co">#&gt;           (Intercept)           tx_init_bas1               followup  </span></span>
-<span id="cb3-295"><a href="#cb3-295" tabindex="-1"></a><span class="co">#&gt;            -1.009e+01              1.894e-01              3.772e-02  </span></span>
-<span id="cb3-296"><a href="#cb3-296" tabindex="-1"></a><span class="co">#&gt;           followup_sq                  trial               trial_sq  </span></span>
-<span id="cb3-297"><a href="#cb3-297" tabindex="-1"></a><span class="co">#&gt;            -1.252e-04              1.117e-01             -6.498e-05  </span></span>
-<span id="cb3-298"><a href="#cb3-298" tabindex="-1"></a><span class="co">#&gt;                   sex                  N_bas                  L_bas  </span></span>
-<span id="cb3-299"><a href="#cb3-299" tabindex="-1"></a><span class="co">#&gt;             2.295e-01              2.054e-03              4.281e-02  </span></span>
-<span id="cb3-300"><a href="#cb3-300" tabindex="-1"></a><span class="co">#&gt;                 P_bas  tx_init_bas1:followup  </span></span>
-<span id="cb3-301"><a href="#cb3-301" tabindex="-1"></a><span class="co">#&gt;             5.282e-01             -2.651e-03  </span></span>
-<span id="cb3-302"><a href="#cb3-302" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb3-303"><a href="#cb3-303" tabindex="-1"></a><span class="co">#&gt; $`1`[[21]]</span></span>
-<span id="cb3-304"><a href="#cb3-304" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb3-305"><a href="#cb3-305" tabindex="-1"></a><span class="co">#&gt; Call:  fastglm.default(x = X, y = y, family = family, start = start, </span></span>
-<span id="cb3-306"><a href="#cb3-306" tabindex="-1"></a><span class="co">#&gt;     method = params@fastglm.method)</span></span>
-<span id="cb3-307"><a href="#cb3-307" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb3-308"><a href="#cb3-308" tabindex="-1"></a><span class="co">#&gt; Coefficients:</span></span>
-<span id="cb3-309"><a href="#cb3-309" tabindex="-1"></a><span class="co">#&gt;           (Intercept)           tx_init_bas1               followup  </span></span>
-<span id="cb3-310"><a href="#cb3-310" tabindex="-1"></a><span class="co">#&gt;            -8.9528151              0.3514119              0.0584130  </span></span>
-<span id="cb3-311"><a href="#cb3-311" tabindex="-1"></a><span class="co">#&gt;           followup_sq                  trial               trial_sq  </span></span>
-<span id="cb3-312"><a href="#cb3-312" tabindex="-1"></a><span class="co">#&gt;            -0.0005134              0.0986973             -0.0000760  </span></span>
-<span id="cb3-313"><a href="#cb3-313" tabindex="-1"></a><span class="co">#&gt;                   sex                  N_bas                  L_bas  </span></span>
-<span id="cb3-314"><a href="#cb3-314" tabindex="-1"></a><span class="co">#&gt;             0.2732790              0.0026618              0.0094163  </span></span>
-<span id="cb3-315"><a href="#cb3-315" tabindex="-1"></a><span class="co">#&gt;                 P_bas  tx_init_bas1:followup  </span></span>
-<span id="cb3-316"><a href="#cb3-316" tabindex="-1"></a><span class="co">#&gt;             0.3964909             -0.0164729</span></span>
-<span id="cb3-317"><a href="#cb3-317" tabindex="-1"></a><span class="fu">km_curve</span>(model)    <span class="co"># Prints the survival curve</span></span></code></pre></div>
-<p><img src="data:image/png;base64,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" alt="Survival curve by treatment group." /></p>
+<span id="cb3-275"><a href="#cb3-275" tabindex="-1"></a><span class="co">#&gt; Coefficients:</span></span>
+<span id="cb3-276"><a href="#cb3-276" tabindex="-1"></a><span class="co">#&gt;                         Estimate</span></span>
+<span id="cb3-277"><a href="#cb3-277" tabindex="-1"></a><span class="co">#&gt; (Intercept)           -8.099e+00</span></span>
+<span id="cb3-278"><a href="#cb3-278" tabindex="-1"></a><span class="co">#&gt; tx_init_bas1           4.642e-02</span></span>
+<span id="cb3-279"><a href="#cb3-279" tabindex="-1"></a><span class="co">#&gt; followup               2.612e-02</span></span>
+<span id="cb3-280"><a href="#cb3-280" tabindex="-1"></a><span class="co">#&gt; followup_sq           -2.194e-05</span></span>
+<span id="cb3-281"><a href="#cb3-281" tabindex="-1"></a><span class="co">#&gt; trial                  6.413e-02</span></span>
+<span id="cb3-282"><a href="#cb3-282" tabindex="-1"></a><span class="co">#&gt; trial_sq               6.372e-04</span></span>
+<span id="cb3-283"><a href="#cb3-283" tabindex="-1"></a><span class="co">#&gt; sex                    1.690e-01</span></span>
+<span id="cb3-284"><a href="#cb3-284" tabindex="-1"></a><span class="co">#&gt; N_bas                  5.351e-03</span></span>
+<span id="cb3-285"><a href="#cb3-285" tabindex="-1"></a><span class="co">#&gt; L_bas                 -4.436e-02</span></span>
+<span id="cb3-286"><a href="#cb3-286" tabindex="-1"></a><span class="co">#&gt; P_bas                  3.349e-01</span></span>
+<span id="cb3-287"><a href="#cb3-287" tabindex="-1"></a><span class="co">#&gt; tx_init_bas1:followup  7.994e-03</span></span>
+<span id="cb3-288"><a href="#cb3-288" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-289"><a href="#cb3-289" tabindex="-1"></a><span class="co">#&gt; Convergence: converged (3 iterations)</span></span>
+<span id="cb3-290"><a href="#cb3-290" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-291"><a href="#cb3-291" tabindex="-1"></a><span class="co">#&gt; $`1`[[13]]</span></span>
+<span id="cb3-292"><a href="#cb3-292" tabindex="-1"></a><span class="co">#&gt; Generalized linear model</span></span>
+<span id="cb3-293"><a href="#cb3-293" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-294"><a href="#cb3-294" tabindex="-1"></a><span class="co">#&gt; Call:</span></span>
+<span id="cb3-295"><a href="#cb3-295" tabindex="-1"></a><span class="co">#&gt; fastglm.default(x = X, y = y, family = family, start = start, </span></span>
+<span id="cb3-296"><a href="#cb3-296" tabindex="-1"></a><span class="co">#&gt;     method = params@fastglm.method)</span></span>
+<span id="cb3-297"><a href="#cb3-297" tabindex="-1"></a><span class="co">#&gt; Family: quasibinomial (logit link)</span></span>
+<span id="cb3-298"><a href="#cb3-298" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-299"><a href="#cb3-299" tabindex="-1"></a><span class="co">#&gt; Coefficients:</span></span>
+<span id="cb3-300"><a href="#cb3-300" tabindex="-1"></a><span class="co">#&gt;                         Estimate</span></span>
+<span id="cb3-301"><a href="#cb3-301" tabindex="-1"></a><span class="co">#&gt; (Intercept)           -9.0555175</span></span>
+<span id="cb3-302"><a href="#cb3-302" tabindex="-1"></a><span class="co">#&gt; tx_init_bas1           0.6478047</span></span>
+<span id="cb3-303"><a href="#cb3-303" tabindex="-1"></a><span class="co">#&gt; followup               0.0542168</span></span>
+<span id="cb3-304"><a href="#cb3-304" tabindex="-1"></a><span class="co">#&gt; followup_sq           -0.0004703</span></span>
+<span id="cb3-305"><a href="#cb3-305" tabindex="-1"></a><span class="co">#&gt; trial                  0.0799784</span></span>
+<span id="cb3-306"><a href="#cb3-306" tabindex="-1"></a><span class="co">#&gt; trial_sq               0.0001404</span></span>
+<span id="cb3-307"><a href="#cb3-307" tabindex="-1"></a><span class="co">#&gt; sex                    0.2240107</span></span>
+<span id="cb3-308"><a href="#cb3-308" tabindex="-1"></a><span class="co">#&gt; N_bas                  0.0037200</span></span>
+<span id="cb3-309"><a href="#cb3-309" tabindex="-1"></a><span class="co">#&gt; L_bas                  0.0968174</span></span>
+<span id="cb3-310"><a href="#cb3-310" tabindex="-1"></a><span class="co">#&gt; P_bas                  0.3840352</span></span>
+<span id="cb3-311"><a href="#cb3-311" tabindex="-1"></a><span class="co">#&gt; tx_init_bas1:followup -0.0119769</span></span>
+<span id="cb3-312"><a href="#cb3-312" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-313"><a href="#cb3-313" tabindex="-1"></a><span class="co">#&gt; Convergence: converged (3 iterations)</span></span>
+<span id="cb3-314"><a href="#cb3-314" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-315"><a href="#cb3-315" tabindex="-1"></a><span class="co">#&gt; $`1`[[14]]</span></span>
+<span id="cb3-316"><a href="#cb3-316" tabindex="-1"></a><span class="co">#&gt; Generalized linear model</span></span>
+<span id="cb3-317"><a href="#cb3-317" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-318"><a href="#cb3-318" tabindex="-1"></a><span class="co">#&gt; Call:</span></span>
+<span id="cb3-319"><a href="#cb3-319" tabindex="-1"></a><span class="co">#&gt; fastglm.default(x = X, y = y, family = family, start = start, </span></span>
+<span id="cb3-320"><a href="#cb3-320" tabindex="-1"></a><span class="co">#&gt;     method = params@fastglm.method)</span></span>
+<span id="cb3-321"><a href="#cb3-321" tabindex="-1"></a><span class="co">#&gt; Family: quasibinomial (logit link)</span></span>
+<span id="cb3-322"><a href="#cb3-322" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-323"><a href="#cb3-323" tabindex="-1"></a><span class="co">#&gt; Coefficients:</span></span>
+<span id="cb3-324"><a href="#cb3-324" tabindex="-1"></a><span class="co">#&gt;                         Estimate</span></span>
+<span id="cb3-325"><a href="#cb3-325" tabindex="-1"></a><span class="co">#&gt; (Intercept)           -1.046e+01</span></span>
+<span id="cb3-326"><a href="#cb3-326" tabindex="-1"></a><span class="co">#&gt; tx_init_bas1           6.029e-01</span></span>
+<span id="cb3-327"><a href="#cb3-327" tabindex="-1"></a><span class="co">#&gt; followup               5.089e-02</span></span>
+<span id="cb3-328"><a href="#cb3-328" tabindex="-1"></a><span class="co">#&gt; followup_sq           -3.486e-04</span></span>
+<span id="cb3-329"><a href="#cb3-329" tabindex="-1"></a><span class="co">#&gt; trial                  1.072e-01</span></span>
+<span id="cb3-330"><a href="#cb3-330" tabindex="-1"></a><span class="co">#&gt; trial_sq               1.740e-04</span></span>
+<span id="cb3-331"><a href="#cb3-331" tabindex="-1"></a><span class="co">#&gt; sex                    1.096e-01</span></span>
+<span id="cb3-332"><a href="#cb3-332" tabindex="-1"></a><span class="co">#&gt; N_bas                  4.194e-03</span></span>
+<span id="cb3-333"><a href="#cb3-333" tabindex="-1"></a><span class="co">#&gt; L_bas                 -5.617e-02</span></span>
+<span id="cb3-334"><a href="#cb3-334" tabindex="-1"></a><span class="co">#&gt; P_bas                  5.530e-01</span></span>
+<span id="cb3-335"><a href="#cb3-335" tabindex="-1"></a><span class="co">#&gt; tx_init_bas1:followup -1.541e-02</span></span>
+<span id="cb3-336"><a href="#cb3-336" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-337"><a href="#cb3-337" tabindex="-1"></a><span class="co">#&gt; Convergence: converged (3 iterations)</span></span>
+<span id="cb3-338"><a href="#cb3-338" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-339"><a href="#cb3-339" tabindex="-1"></a><span class="co">#&gt; $`1`[[15]]</span></span>
+<span id="cb3-340"><a href="#cb3-340" tabindex="-1"></a><span class="co">#&gt; Generalized linear model</span></span>
+<span id="cb3-341"><a href="#cb3-341" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-342"><a href="#cb3-342" tabindex="-1"></a><span class="co">#&gt; Call:</span></span>
+<span id="cb3-343"><a href="#cb3-343" tabindex="-1"></a><span class="co">#&gt; fastglm.default(x = X, y = y, family = family, start = start, </span></span>
+<span id="cb3-344"><a href="#cb3-344" tabindex="-1"></a><span class="co">#&gt;     method = params@fastglm.method)</span></span>
+<span id="cb3-345"><a href="#cb3-345" tabindex="-1"></a><span class="co">#&gt; Family: quasibinomial (logit link)</span></span>
+<span id="cb3-346"><a href="#cb3-346" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-347"><a href="#cb3-347" tabindex="-1"></a><span class="co">#&gt; Coefficients:</span></span>
+<span id="cb3-348"><a href="#cb3-348" tabindex="-1"></a><span class="co">#&gt;                         Estimate</span></span>
+<span id="cb3-349"><a href="#cb3-349" tabindex="-1"></a><span class="co">#&gt; (Intercept)           -9.4339042</span></span>
+<span id="cb3-350"><a href="#cb3-350" tabindex="-1"></a><span class="co">#&gt; tx_init_bas1           0.3195517</span></span>
+<span id="cb3-351"><a href="#cb3-351" tabindex="-1"></a><span class="co">#&gt; followup               0.0446209</span></span>
+<span id="cb3-352"><a href="#cb3-352" tabindex="-1"></a><span class="co">#&gt; followup_sq           -0.0001962</span></span>
+<span id="cb3-353"><a href="#cb3-353" tabindex="-1"></a><span class="co">#&gt; trial                  0.0984771</span></span>
+<span id="cb3-354"><a href="#cb3-354" tabindex="-1"></a><span class="co">#&gt; trial_sq               0.0001429</span></span>
+<span id="cb3-355"><a href="#cb3-355" tabindex="-1"></a><span class="co">#&gt; sex                    0.0860115</span></span>
+<span id="cb3-356"><a href="#cb3-356" tabindex="-1"></a><span class="co">#&gt; N_bas                  0.0016125</span></span>
+<span id="cb3-357"><a href="#cb3-357" tabindex="-1"></a><span class="co">#&gt; L_bas                 -0.0215202</span></span>
+<span id="cb3-358"><a href="#cb3-358" tabindex="-1"></a><span class="co">#&gt; P_bas                  0.4390679</span></span>
+<span id="cb3-359"><a href="#cb3-359" tabindex="-1"></a><span class="co">#&gt; tx_init_bas1:followup -0.0090178</span></span>
+<span id="cb3-360"><a href="#cb3-360" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-361"><a href="#cb3-361" tabindex="-1"></a><span class="co">#&gt; Convergence: converged (3 iterations)</span></span>
+<span id="cb3-362"><a href="#cb3-362" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-363"><a href="#cb3-363" tabindex="-1"></a><span class="co">#&gt; $`1`[[16]]</span></span>
+<span id="cb3-364"><a href="#cb3-364" tabindex="-1"></a><span class="co">#&gt; Generalized linear model</span></span>
+<span id="cb3-365"><a href="#cb3-365" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-366"><a href="#cb3-366" tabindex="-1"></a><span class="co">#&gt; Call:</span></span>
+<span id="cb3-367"><a href="#cb3-367" tabindex="-1"></a><span class="co">#&gt; fastglm.default(x = X, y = y, family = family, start = start, </span></span>
+<span id="cb3-368"><a href="#cb3-368" tabindex="-1"></a><span class="co">#&gt;     method = params@fastglm.method)</span></span>
+<span id="cb3-369"><a href="#cb3-369" tabindex="-1"></a><span class="co">#&gt; Family: quasibinomial (logit link)</span></span>
+<span id="cb3-370"><a href="#cb3-370" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-371"><a href="#cb3-371" tabindex="-1"></a><span class="co">#&gt; Coefficients:</span></span>
+<span id="cb3-372"><a href="#cb3-372" tabindex="-1"></a><span class="co">#&gt;                         Estimate</span></span>
+<span id="cb3-373"><a href="#cb3-373" tabindex="-1"></a><span class="co">#&gt; (Intercept)           -2.5128968</span></span>
+<span id="cb3-374"><a href="#cb3-374" tabindex="-1"></a><span class="co">#&gt; tx_init_bas1           0.2105845</span></span>
+<span id="cb3-375"><a href="#cb3-375" tabindex="-1"></a><span class="co">#&gt; followup               0.0342825</span></span>
+<span id="cb3-376"><a href="#cb3-376" tabindex="-1"></a><span class="co">#&gt; followup_sq           -0.0002374</span></span>
+<span id="cb3-377"><a href="#cb3-377" tabindex="-1"></a><span class="co">#&gt; trial                 -0.0369591</span></span>
+<span id="cb3-378"><a href="#cb3-378" tabindex="-1"></a><span class="co">#&gt; trial_sq               0.0008865</span></span>
+<span id="cb3-379"><a href="#cb3-379" tabindex="-1"></a><span class="co">#&gt; sex                    0.1569439</span></span>
+<span id="cb3-380"><a href="#cb3-380" tabindex="-1"></a><span class="co">#&gt; N_bas                  0.0085729</span></span>
+<span id="cb3-381"><a href="#cb3-381" tabindex="-1"></a><span class="co">#&gt; L_bas                  0.1120179</span></span>
+<span id="cb3-382"><a href="#cb3-382" tabindex="-1"></a><span class="co">#&gt; P_bas                 -0.2619360</span></span>
+<span id="cb3-383"><a href="#cb3-383" tabindex="-1"></a><span class="co">#&gt; tx_init_bas1:followup -0.0023137</span></span>
+<span id="cb3-384"><a href="#cb3-384" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-385"><a href="#cb3-385" tabindex="-1"></a><span class="co">#&gt; Convergence: converged (3 iterations)</span></span>
+<span id="cb3-386"><a href="#cb3-386" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-387"><a href="#cb3-387" tabindex="-1"></a><span class="co">#&gt; $`1`[[17]]</span></span>
+<span id="cb3-388"><a href="#cb3-388" tabindex="-1"></a><span class="co">#&gt; Generalized linear model</span></span>
+<span id="cb3-389"><a href="#cb3-389" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-390"><a href="#cb3-390" tabindex="-1"></a><span class="co">#&gt; Call:</span></span>
+<span id="cb3-391"><a href="#cb3-391" tabindex="-1"></a><span class="co">#&gt; fastglm.default(x = X, y = y, family = family, start = start, </span></span>
+<span id="cb3-392"><a href="#cb3-392" tabindex="-1"></a><span class="co">#&gt;     method = params@fastglm.method)</span></span>
+<span id="cb3-393"><a href="#cb3-393" tabindex="-1"></a><span class="co">#&gt; Family: quasibinomial (logit link)</span></span>
+<span id="cb3-394"><a href="#cb3-394" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-395"><a href="#cb3-395" tabindex="-1"></a><span class="co">#&gt; Coefficients:</span></span>
+<span id="cb3-396"><a href="#cb3-396" tabindex="-1"></a><span class="co">#&gt;                         Estimate</span></span>
+<span id="cb3-397"><a href="#cb3-397" tabindex="-1"></a><span class="co">#&gt; (Intercept)           -6.124e+00</span></span>
+<span id="cb3-398"><a href="#cb3-398" tabindex="-1"></a><span class="co">#&gt; tx_init_bas1           7.368e-02</span></span>
+<span id="cb3-399"><a href="#cb3-399" tabindex="-1"></a><span class="co">#&gt; followup               2.219e-02</span></span>
+<span id="cb3-400"><a href="#cb3-400" tabindex="-1"></a><span class="co">#&gt; followup_sq            3.226e-06</span></span>
+<span id="cb3-401"><a href="#cb3-401" tabindex="-1"></a><span class="co">#&gt; trial                  2.556e-02</span></span>
+<span id="cb3-402"><a href="#cb3-402" tabindex="-1"></a><span class="co">#&gt; trial_sq               6.103e-04</span></span>
+<span id="cb3-403"><a href="#cb3-403" tabindex="-1"></a><span class="co">#&gt; sex                    2.588e-01</span></span>
+<span id="cb3-404"><a href="#cb3-404" tabindex="-1"></a><span class="co">#&gt; N_bas                  5.984e-03</span></span>
+<span id="cb3-405"><a href="#cb3-405" tabindex="-1"></a><span class="co">#&gt; L_bas                  1.137e-01</span></span>
+<span id="cb3-406"><a href="#cb3-406" tabindex="-1"></a><span class="co">#&gt; P_bas                  1.317e-01</span></span>
+<span id="cb3-407"><a href="#cb3-407" tabindex="-1"></a><span class="co">#&gt; tx_init_bas1:followup  6.115e-03</span></span>
+<span id="cb3-408"><a href="#cb3-408" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-409"><a href="#cb3-409" tabindex="-1"></a><span class="co">#&gt; Convergence: converged (3 iterations)</span></span>
+<span id="cb3-410"><a href="#cb3-410" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-411"><a href="#cb3-411" tabindex="-1"></a><span class="co">#&gt; $`1`[[18]]</span></span>
+<span id="cb3-412"><a href="#cb3-412" tabindex="-1"></a><span class="co">#&gt; Generalized linear model</span></span>
+<span id="cb3-413"><a href="#cb3-413" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-414"><a href="#cb3-414" tabindex="-1"></a><span class="co">#&gt; Call:</span></span>
+<span id="cb3-415"><a href="#cb3-415" tabindex="-1"></a><span class="co">#&gt; fastglm.default(x = X, y = y, family = family, start = start, </span></span>
+<span id="cb3-416"><a href="#cb3-416" tabindex="-1"></a><span class="co">#&gt;     method = params@fastglm.method)</span></span>
+<span id="cb3-417"><a href="#cb3-417" tabindex="-1"></a><span class="co">#&gt; Family: quasibinomial (logit link)</span></span>
+<span id="cb3-418"><a href="#cb3-418" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-419"><a href="#cb3-419" tabindex="-1"></a><span class="co">#&gt; Coefficients:</span></span>
+<span id="cb3-420"><a href="#cb3-420" tabindex="-1"></a><span class="co">#&gt;                         Estimate</span></span>
+<span id="cb3-421"><a href="#cb3-421" tabindex="-1"></a><span class="co">#&gt; (Intercept)           -6.3051565</span></span>
+<span id="cb3-422"><a href="#cb3-422" tabindex="-1"></a><span class="co">#&gt; tx_init_bas1           0.4621448</span></span>
+<span id="cb3-423"><a href="#cb3-423" tabindex="-1"></a><span class="co">#&gt; followup               0.0446341</span></span>
+<span id="cb3-424"><a href="#cb3-424" tabindex="-1"></a><span class="co">#&gt; followup_sq           -0.0001721</span></span>
+<span id="cb3-425"><a href="#cb3-425" tabindex="-1"></a><span class="co">#&gt; trial                  0.0389188</span></span>
+<span id="cb3-426"><a href="#cb3-426" tabindex="-1"></a><span class="co">#&gt; trial_sq               0.0006612</span></span>
+<span id="cb3-427"><a href="#cb3-427" tabindex="-1"></a><span class="co">#&gt; sex                   -0.0825751</span></span>
+<span id="cb3-428"><a href="#cb3-428" tabindex="-1"></a><span class="co">#&gt; N_bas                  0.0035661</span></span>
+<span id="cb3-429"><a href="#cb3-429" tabindex="-1"></a><span class="co">#&gt; L_bas                 -0.1198744</span></span>
+<span id="cb3-430"><a href="#cb3-430" tabindex="-1"></a><span class="co">#&gt; P_bas                  0.1311997</span></span>
+<span id="cb3-431"><a href="#cb3-431" tabindex="-1"></a><span class="co">#&gt; tx_init_bas1:followup -0.0090016</span></span>
+<span id="cb3-432"><a href="#cb3-432" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-433"><a href="#cb3-433" tabindex="-1"></a><span class="co">#&gt; Convergence: converged (3 iterations)</span></span>
+<span id="cb3-434"><a href="#cb3-434" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-435"><a href="#cb3-435" tabindex="-1"></a><span class="co">#&gt; $`1`[[19]]</span></span>
+<span id="cb3-436"><a href="#cb3-436" tabindex="-1"></a><span class="co">#&gt; Generalized linear model</span></span>
+<span id="cb3-437"><a href="#cb3-437" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-438"><a href="#cb3-438" tabindex="-1"></a><span class="co">#&gt; Call:</span></span>
+<span id="cb3-439"><a href="#cb3-439" tabindex="-1"></a><span class="co">#&gt; fastglm.default(x = X, y = y, family = family, start = start, </span></span>
+<span id="cb3-440"><a href="#cb3-440" tabindex="-1"></a><span class="co">#&gt;     method = params@fastglm.method)</span></span>
+<span id="cb3-441"><a href="#cb3-441" tabindex="-1"></a><span class="co">#&gt; Family: quasibinomial (logit link)</span></span>
+<span id="cb3-442"><a href="#cb3-442" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-443"><a href="#cb3-443" tabindex="-1"></a><span class="co">#&gt; Coefficients:</span></span>
+<span id="cb3-444"><a href="#cb3-444" tabindex="-1"></a><span class="co">#&gt;                         Estimate</span></span>
+<span id="cb3-445"><a href="#cb3-445" tabindex="-1"></a><span class="co">#&gt; (Intercept)           -8.471e+00</span></span>
+<span id="cb3-446"><a href="#cb3-446" tabindex="-1"></a><span class="co">#&gt; tx_init_bas1           2.708e-01</span></span>
+<span id="cb3-447"><a href="#cb3-447" tabindex="-1"></a><span class="co">#&gt; followup               4.048e-02</span></span>
+<span id="cb3-448"><a href="#cb3-448" tabindex="-1"></a><span class="co">#&gt; followup_sq           -8.973e-05</span></span>
+<span id="cb3-449"><a href="#cb3-449" tabindex="-1"></a><span class="co">#&gt; trial                  6.878e-02</span></span>
+<span id="cb3-450"><a href="#cb3-450" tabindex="-1"></a><span class="co">#&gt; trial_sq               4.768e-04</span></span>
+<span id="cb3-451"><a href="#cb3-451" tabindex="-1"></a><span class="co">#&gt; sex                    1.661e-01</span></span>
+<span id="cb3-452"><a href="#cb3-452" tabindex="-1"></a><span class="co">#&gt; N_bas                  2.092e-03</span></span>
+<span id="cb3-453"><a href="#cb3-453" tabindex="-1"></a><span class="co">#&gt; L_bas                  6.857e-02</span></span>
+<span id="cb3-454"><a href="#cb3-454" tabindex="-1"></a><span class="co">#&gt; P_bas                  3.510e-01</span></span>
+<span id="cb3-455"><a href="#cb3-455" tabindex="-1"></a><span class="co">#&gt; tx_init_bas1:followup -5.788e-03</span></span>
+<span id="cb3-456"><a href="#cb3-456" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-457"><a href="#cb3-457" tabindex="-1"></a><span class="co">#&gt; Convergence: converged (3 iterations)</span></span>
+<span id="cb3-458"><a href="#cb3-458" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-459"><a href="#cb3-459" tabindex="-1"></a><span class="co">#&gt; $`1`[[20]]</span></span>
+<span id="cb3-460"><a href="#cb3-460" tabindex="-1"></a><span class="co">#&gt; Generalized linear model</span></span>
+<span id="cb3-461"><a href="#cb3-461" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-462"><a href="#cb3-462" tabindex="-1"></a><span class="co">#&gt; Call:</span></span>
+<span id="cb3-463"><a href="#cb3-463" tabindex="-1"></a><span class="co">#&gt; fastglm.default(x = X, y = y, family = family, start = start, </span></span>
+<span id="cb3-464"><a href="#cb3-464" tabindex="-1"></a><span class="co">#&gt;     method = params@fastglm.method)</span></span>
+<span id="cb3-465"><a href="#cb3-465" tabindex="-1"></a><span class="co">#&gt; Family: quasibinomial (logit link)</span></span>
+<span id="cb3-466"><a href="#cb3-466" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-467"><a href="#cb3-467" tabindex="-1"></a><span class="co">#&gt; Coefficients:</span></span>
+<span id="cb3-468"><a href="#cb3-468" tabindex="-1"></a><span class="co">#&gt;                         Estimate</span></span>
+<span id="cb3-469"><a href="#cb3-469" tabindex="-1"></a><span class="co">#&gt; (Intercept)           -1.009e+01</span></span>
+<span id="cb3-470"><a href="#cb3-470" tabindex="-1"></a><span class="co">#&gt; tx_init_bas1           1.894e-01</span></span>
+<span id="cb3-471"><a href="#cb3-471" tabindex="-1"></a><span class="co">#&gt; followup               3.772e-02</span></span>
+<span id="cb3-472"><a href="#cb3-472" tabindex="-1"></a><span class="co">#&gt; followup_sq           -1.252e-04</span></span>
+<span id="cb3-473"><a href="#cb3-473" tabindex="-1"></a><span class="co">#&gt; trial                  1.117e-01</span></span>
+<span id="cb3-474"><a href="#cb3-474" tabindex="-1"></a><span class="co">#&gt; trial_sq              -6.498e-05</span></span>
+<span id="cb3-475"><a href="#cb3-475" tabindex="-1"></a><span class="co">#&gt; sex                    2.295e-01</span></span>
+<span id="cb3-476"><a href="#cb3-476" tabindex="-1"></a><span class="co">#&gt; N_bas                  2.054e-03</span></span>
+<span id="cb3-477"><a href="#cb3-477" tabindex="-1"></a><span class="co">#&gt; L_bas                  4.281e-02</span></span>
+<span id="cb3-478"><a href="#cb3-478" tabindex="-1"></a><span class="co">#&gt; P_bas                  5.282e-01</span></span>
+<span id="cb3-479"><a href="#cb3-479" tabindex="-1"></a><span class="co">#&gt; tx_init_bas1:followup -2.651e-03</span></span>
+<span id="cb3-480"><a href="#cb3-480" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-481"><a href="#cb3-481" tabindex="-1"></a><span class="co">#&gt; Convergence: converged (3 iterations)</span></span>
+<span id="cb3-482"><a href="#cb3-482" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-483"><a href="#cb3-483" tabindex="-1"></a><span class="co">#&gt; $`1`[[21]]</span></span>
+<span id="cb3-484"><a href="#cb3-484" tabindex="-1"></a><span class="co">#&gt; Generalized linear model</span></span>
+<span id="cb3-485"><a href="#cb3-485" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-486"><a href="#cb3-486" tabindex="-1"></a><span class="co">#&gt; Call:</span></span>
+<span id="cb3-487"><a href="#cb3-487" tabindex="-1"></a><span class="co">#&gt; fastglm.default(x = X, y = y, family = family, start = start, </span></span>
+<span id="cb3-488"><a href="#cb3-488" tabindex="-1"></a><span class="co">#&gt;     method = params@fastglm.method)</span></span>
+<span id="cb3-489"><a href="#cb3-489" tabindex="-1"></a><span class="co">#&gt; Family: quasibinomial (logit link)</span></span>
+<span id="cb3-490"><a href="#cb3-490" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-491"><a href="#cb3-491" tabindex="-1"></a><span class="co">#&gt; Coefficients:</span></span>
+<span id="cb3-492"><a href="#cb3-492" tabindex="-1"></a><span class="co">#&gt;                         Estimate</span></span>
+<span id="cb3-493"><a href="#cb3-493" tabindex="-1"></a><span class="co">#&gt; (Intercept)           -8.9528151</span></span>
+<span id="cb3-494"><a href="#cb3-494" tabindex="-1"></a><span class="co">#&gt; tx_init_bas1           0.3514119</span></span>
+<span id="cb3-495"><a href="#cb3-495" tabindex="-1"></a><span class="co">#&gt; followup               0.0584130</span></span>
+<span id="cb3-496"><a href="#cb3-496" tabindex="-1"></a><span class="co">#&gt; followup_sq           -0.0005134</span></span>
+<span id="cb3-497"><a href="#cb3-497" tabindex="-1"></a><span class="co">#&gt; trial                  0.0986973</span></span>
+<span id="cb3-498"><a href="#cb3-498" tabindex="-1"></a><span class="co">#&gt; trial_sq              -0.0000760</span></span>
+<span id="cb3-499"><a href="#cb3-499" tabindex="-1"></a><span class="co">#&gt; sex                    0.2732790</span></span>
+<span id="cb3-500"><a href="#cb3-500" tabindex="-1"></a><span class="co">#&gt; N_bas                  0.0026618</span></span>
+<span id="cb3-501"><a href="#cb3-501" tabindex="-1"></a><span class="co">#&gt; L_bas                  0.0094163</span></span>
+<span id="cb3-502"><a href="#cb3-502" tabindex="-1"></a><span class="co">#&gt; P_bas                  0.3964909</span></span>
+<span id="cb3-503"><a href="#cb3-503" tabindex="-1"></a><span class="co">#&gt; tx_init_bas1:followup -0.0164729</span></span>
+<span id="cb3-504"><a href="#cb3-504" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-505"><a href="#cb3-505" tabindex="-1"></a><span class="co">#&gt; Convergence: converged (4 iterations)</span></span>
+<span id="cb3-506"><a href="#cb3-506" tabindex="-1"></a><span class="fu">km_curve</span>(model)    <span class="co"># Prints the survival curve</span></span></code></pre></div>
+<p><img role="img" aria-label="Survival curve by treatment group." src="data:image/png;base64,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" alt="Survival curve by treatment group." /></p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="fu">risk_data</span>(model)</span>
 <span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="co">#&gt; Index: &lt;Followup&gt;</span></span>
 <span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="co">#&gt;    Method Followup      A      Risk   95% LCI   95% UCI         SE</span></span>
 <span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="co">#&gt;    &lt;char&gt;    &lt;num&gt; &lt;char&gt;     &lt;num&gt;     &lt;num&gt;     &lt;num&gt;      &lt;num&gt;</span></span>
-<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="co">#&gt; 1:    ITT       60      0 0.8372582 0.7663552 0.9081612 0.03617568</span></span>
-<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a><span class="co">#&gt; 2:    ITT       60      1 0.8744359 0.8180477 0.9308241 0.02877002</span></span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="co">#&gt; 1:    ITT       60      0 0.8372582 0.7738406 0.9006758 0.03235651</span></span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a><span class="co">#&gt; 2:    ITT       60      1 0.8744359 0.8240007 0.9248710 0.02573269</span></span>
 <span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a><span class="fu">risk_comparison</span>(model)</span>
 <span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a><span class="co">#&gt;    Followup    A_x    A_y Risk Ratio RR 95% LCI RR 95% UCI log(RR) SE</span></span>
 <span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a><span class="co">#&gt;       &lt;num&gt; &lt;fctr&gt; &lt;fctr&gt;      &lt;num&gt;      &lt;num&gt;      &lt;num&gt;      &lt;num&gt;</span></span>
-<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a><span class="co">#&gt; 1:       60 risk_0 risk_1  1.0444041  0.9654981   1.129759 0.04008114</span></span>
-<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a><span class="co">#&gt; 2:       60 risk_1 risk_0  0.9574838  0.8851448   1.035735 0.04008114</span></span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a><span class="co">#&gt; 1:       60 risk_0 risk_1  1.0444041  0.9735388   1.120428 0.03584966</span></span>
+<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a><span class="co">#&gt; 2:       60 risk_1 risk_0  0.9574838  0.8925163   1.027180 0.03584966</span></span>
 <span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a><span class="co">#&gt;    Risk Difference  RD 95% LCI RD 95% UCI      RD SE</span></span>
 <span id="cb4-13"><a href="#cb4-13" tabindex="-1"></a><span class="co">#&gt;              &lt;num&gt;       &lt;num&gt;      &lt;num&gt;      &lt;num&gt;</span></span>
-<span id="cb4-14"><a href="#cb4-14" tabindex="-1"></a><span class="co">#&gt; 1:      0.03717768 -0.02931187 0.10366723 0.03392386</span></span>
-<span id="cb4-15"><a href="#cb4-15" tabindex="-1"></a><span class="co">#&gt; 2:     -0.03717768 -0.10366723 0.02931187 0.03392386</span></span></code></pre></div>
+<span id="cb4-14"><a href="#cb4-14" tabindex="-1"></a><span class="co">#&gt; 1:      0.03717768 -0.02229238 0.09664774 0.03034243</span></span>
+<span id="cb4-15"><a href="#cb4-15" tabindex="-1"></a><span class="co">#&gt; 2:     -0.03717768 -0.09664774 0.02229238 0.03034243</span></span></code></pre></div>
 </div>
 </div>
 

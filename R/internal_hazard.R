@@ -13,15 +13,15 @@ internal.hazard <- function(model, params, cache, label = NA) {
                                                     paste0(params@treatment, c("", params@indicator.baseline)),
                                                     "period", params@outcome)]
   
-  if (!is.na(params@compevent)) {
-    ce.data <- prepare.data_cached(DT, params, case = "surv", type = "compevent", model = NA, cache)
-    ce.model <- clean_fastglm(fit_glm(ce.data$X, ce.data$y, family = quasibinomial(link = "logit"), params = params))
-    rm(ce.data)
-  }
-  
-  handler <- function(data, params, model, cache) {
-    trials <- data[, kept, with = FALSE
-                   ][, .SD[1], by = c(params@id, "trial")
+  # model and ce.model are the outcome and competing event models fit in internal.model()
+  handler <- function(data, params, model, ce.model, cache) {
+    trials <- data[, kept, with = FALSE]
+    # Weight trials kept by selection.random by the inverse of their selection
+    # probability, taken from the observed baseline treatment before each trial
+    # is copied into every arm below
+    sel_w <- selection_weight(data[[tx_bas]], params)
+    if (!is.null(sel_w)) trials[, sel_w := sel_w]
+    trials <- trials[, .SD[1], by = c(params@id, "trial")
                      ][rep(seq_len(.N), each = params@followup.max + 1)
                        ][, "followup" := seq_len(.N) - 1L, by = c(params@id, "trial")
                          ][, paste0("followup", params@indicator.squared) := get("followup")^2]
@@ -71,7 +71,8 @@ internal.hazard <- function(model, params, cache, label = NA) {
       y <- Surv(as.double(hr.data[["fgstart"]]), as.double(hr.data[["fgstop"]]),
                 hr.data[["fgstatus"]])
       hr.res <- agreg.fit(x, y, strata = NULL, offset = NULL, init = 0,
-                          control = coxph.control(), weights = hr.data[["fgwt"]],
+                          control = coxph.control(),
+                          weights = if (is.null(sel_w)) hr.data[["fgwt"]] else hr.data[["fgwt"]] * hr.data[["sel_w"]],
                           method = "efron", rownames = NULL)
     } else {
       # Univariate Cox: build the one-column design matrix and call the C fitter
@@ -80,13 +81,13 @@ internal.hazard <- function(model, params, cache, label = NA) {
       x <- matrix(as.double(data[[tx_bas]]), ncol = 1L, dimnames = list(NULL, tx_bas))
       y <- Surv(as.double(data[["followup"]]), data[["event"]] == 1)
       hr.res <- coxph.fit(x, y, strata = NULL, offset = NULL, init = 0,
-                          control = coxph.control(), weights = NULL,
+                          control = coxph.control(), weights = if (is.null(sel_w)) NULL else data[["sel_w"]],
                           method = "efron", rownames = NULL)
     }
     hr.res$coefficients  # Return log hazard ratio for bootstrap monitoring
   }
   set.seed(params@seed)
-  full <- handler(DT, params, model[[1]]$model, cache)
+  full <- handler(DT, params, model[[1]]$model, model[[1]]$ce.model, cache)
   if (is.na(full)) return(c(`Hazard ratio` = NA_real_, LCI = NA_real_, UCI = NA_real_))
 
   bootstrap <- if (params@bootstrap) {
@@ -128,19 +129,20 @@ internal.hazard <- function(model, params, cache, label = NA) {
       out <- future_lapply(1:params@bootstrap.nboot, function(x) {
         if (is.null(model[[x + 1]])) return(NA_real_)
         RMDT <- bootstrap_hazard_sample(DT, params, UIDs, lnID)
-        handler(RMDT, params, model[[x + 1]]$model, cache)
+        handler(RMDT, params, model[[x + 1]]$model, model[[x + 1]]$ce.model, cache)
       }, future.seed = if (length(params@seed) > 1) params@seed[1] else params@seed)
     } else {
       out <- lapply(1:params@bootstrap.nboot, function(x) {
         if (is.null(model[[x + 1]])) return(NA_real_)
         set.seed(params@seed + x)
         RMDT <- bootstrap_hazard_sample(DT, params, UIDs, lnID)
-        handler(RMDT, params, model[[x + 1]]$model, cache)
+        handler(RMDT, params, model[[x + 1]]$model, model[[x + 1]]$ce.model, cache)
       })
     }
   }
   if (params@bootstrap) {
     bootstrap <- unlist(bootstrap)  # log hazard ratios from bootstrap samples
+    bootstrap <- rescale_boot(bootstrap, full, params)
     if (all(is.na(bootstrap))) return(c(`Hazard ratio` = NA_real_, LCI = NA_real_, UCI = NA_real_))
     
     # Calculate CI on log scale, then exponentiate

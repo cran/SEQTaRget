@@ -4,7 +4,7 @@
 #' @param bootstrap.CI Numeric: defines the confidence interval after bootstrapping, default is `0.95` (95% CI)
 #' @param bootstrap.CI_method Character: selects which way to calculate bootstraps confidence intervals (`"se"`, `"percentile"`), default is `"se"`
 #' @param bootstrap.nboot Integer: number of bootstraps, default is `100`
-#' @param bootstrap.sample Numeric: percentage of data to use when bootstrapping, should be in \[0, 1\], default is `0.8`
+#' @param bootstrap.sample Numeric: proportion of subjects drawn (with replacement) in each bootstrap resample, should be in (0, 1\], default is `0.8`. Values below `1` give an m-out-of-n bootstrap, which is faster on large data; the bootstrap estimates are rescaled by `sqrt(bootstrap.sample)` around the full-data estimate (ratios on the log scale) so that standard errors and confidence intervals refer to the full sample size
 #' @param cense String: column name for additional censoring variable, e.g. loss-to-follow-up
 #' @param cense.denominator String: censoring denominator covariates to the right hand side of a formula object
 #' @param cense.eligible String: column name for indicator column defining which rows to use for censoring model
@@ -22,6 +22,7 @@
 #' @param end_of_fup.time Numeric: the follow-up time `k` (in follow-up periods since trial enrollment) at which the end-of-follow-up outcome is evaluated. Required when \code{end_of_fup = TRUE}
 #' @param end_of_fup.type String: type of end-of-follow-up outcome, either `'binary'` (the default, giving the weighted proportion in each arm) or `'continuous'` (giving the weighted mean)
 #' @param end_of_fup.window Numeric: half-width of the window used when a trial-period has no outcome measurement at exactly \code{end_of_fup.time}, default is `0` (no window). Those trial-periods fall back to the measurement nearest to `k` within `[k - window, k + window]` (ties, i.e. measurements equally far either side of `k`, are broken toward the later measurement, so that at least `k` of follow-up has elapsed); any with no measurement anywhere in the window are censored, i.e. excluded from the average
+#' @param expand.batch_size Integer: number of IDs expanded at a time. The expansion works one batch of IDs at a time and stacks the results, which gives the same expanded data while keeping the memory used by the expansion to that of one batch. `Inf` expands every ID at once. Default `NA` chooses batches of about one million expanded rows
 #' @param expand.only Logical: if `TRUE`, [SEQuential()] returns the expanded `data.table` immediately after expansion and skips weighting, outcome modelling and survival/risk steps. Useful when you only need the expanded dataset (e.g. to inspect or store separately). Default is `FALSE`
 #' @param excused Logical: in the case of censoring, whether there is an excused condition, default is `FALSE`
 #' @param excused.cols List: column names for treatment switch excuses, one per \code{treat.level} in the same order; column i excuses a switch away from \code{treat.level[[i]]} (e.g. \code{excusedZero = 1} excuses a switch from 0 to 1)
@@ -51,8 +52,8 @@
 #' @param risk.times Numeric vector: follow-up times (in the data's follow-up units) at which to report risk difference and risk ratio when \code{km.curves = TRUE}. Each requested time is snapped to the latest available follow-up at or before it. The final follow-up time is always included; because the follow-up grid is zero-indexed (\code{followup} runs \code{0:survival.max}), this final time is \code{survival.max + 1}, so e.g. \code{survival.max = 120} reports a row at 121. Default `NA` reports only the final follow-up time.
 #' @param seed Integer: starting seed; the default `NULL` draws a single random integer when `SEQopts()` is called, so set this explicitly for reproducible bootstrap results
 #' @param selection.first_trial Logical: selects only the first eligible trial in the expanded dataset, default `FALSE`
-#' @param selection.prob Numeric: percent of total IDs to select for \code{selection.random}, should be bound \[0, 1\], default is `0.8`
-#' @param selection.random Logical: randomly selects IDs with replacement to run analysis, default `FALSE`
+#' @param selection.prob Numeric: proportion of the trials starting on the first treatment level in \code{treat.level} to keep when \code{selection.random = TRUE}, should be in (0, 1\], default is `0.8`
+#' @param selection.random Logical: randomly subsample the trials starting on the first treatment level in \code{treat.level} (e.g. the untreated), keeping a proportion \code{selection.prob} of them, sampled without replacement, and all other trials. This reduces computation. The models are fit on the kept trials unweighted - selection depends only on baseline treatment, which the outcome model conditions on - while the risks and hazard ratios are standardized with the kept trials of the first level weighted by `1 / selection.prob`, so they refer to all trials. Selection is made once, from `seed`; bootstrap confidence intervals, which resample subjects from the kept trials, include the variability it adds. Ignored when \code{selection.first_trial = TRUE}, default `FALSE`
 #' @param subgroup Character: Column name to stratify outcome models on
 #' @param survival.max Numeric: maximum time for survival curves, default is `Inf` (no maximum)
 #' @param treat.level List: treatment levels to compare, default is `c(0, 1)`
@@ -65,6 +66,7 @@
 #' @param weight.lag_condition Logical: whether weights should be conditioned on treatment lag value, default `TRUE`
 #' @param weight.p99 Logical: forces weight truncation at 1st and 99th percentile weights, will override provided \code{weight.upper} and \code{weight.lower}. The percentiles are taken from the untruncated weight distribution (as reported in \code{weight.statistics}), and as with \code{weight.lower}/\code{weight.upper} the truncation affects only the weights used to fit the outcome model.
 #' @param weight.preexpansion Logical: whether weighting should be done on pre-expanded data, default `TRUE`
+#' @param weight.stabilized Logical: use stabilized IP weights, default is `TRUE`. `FALSE` fits no numerator models, so the treatment weights are cumulative products of `1 / denominator` and any `numerator` is ignored; LTFU and visit weights keep their numerators
 #' @param weight.spline Logical: model time in the default weight models with a natural cubic spline (`splines::ns()`) instead of a quadratic, default is `FALSE`. This makes the baseline hazard of treatment (and of censoring, for the `cense` and `visit` models) a flexible function of time rather than one that can only rise or flatten off. The terms replaced are `trial`/`trial_sq` and `followup`/`followup_sq` when `weight.preexpansion = FALSE`, and the time column and its square when `weight.preexpansion = TRUE`. Ignored for weight models whose formula is supplied through \code{numerator}, \code{denominator}, \code{cense.numerator}, \code{cense.denominator}, \code{visit.numerator} or \code{visit.denominator} - write `ns()` terms into those formulas directly for finer control (e.g. a spline in `followup` only). Knots of any `ns(x, df = N)` term are fixed from the full data before fitting, so the basis is the same at fit and prediction time and across bootstrap resamples
 #' @param weight.spline.df Integer: degrees of freedom passed to `splines::ns()` when `weight.spline = TRUE`. With `df = k`, `ns()` places `k - 1` interior knots at quantiles of the term. Must be `>= 1`; `df = 1` is equivalent to a linear term and is generally not what you want. Default is `4` (3 interior knots)
 #' @param weight.upper Numeric: weights truncated at upper end at this weight, default is `Inf`. As with \code{weight.lower}, truncation affects only the weights used to fit the outcome model, not those reported in \code{weight.statistics} or the returned data.
@@ -78,7 +80,7 @@ SEQopts <- function(bootstrap = FALSE, bootstrap.nboot = 100, bootstrap.sample =
                     compevent = NA, covariates = NA, data.return = FALSE, denominator = NA,
                     deviation = FALSE, deviation.col = NA, deviation.conditions = c(NA, NA), deviation.excused = FALSE, deviation.excused_cols = c(NA, NA),
                     end_of_fup = FALSE, end_of_fup.time = NA, end_of_fup.type = "binary", end_of_fup.window = 0,
-                    excused = FALSE, excused.cols = c(NA, NA), expand.only = FALSE, fastglm.method = 2L,
+                    excused = FALSE, excused.cols = c(NA, NA), expand.batch_size = NA, expand.only = FALSE, fastglm.method = 2L,
                     followup.class = FALSE, followup.include = TRUE, followup.max = Inf, followup.min = 0, followup.spline = FALSE, followup.spline.df = 4L,
                     glm.package = "fastglm",
                     hazard = FALSE, indicator.baseline = "_bas", indicator.squared = "_sq",
@@ -90,7 +92,7 @@ SEQopts <- function(bootstrap = FALSE, bootstrap.nboot = 100, bootstrap.sample =
                     visit = NA, visit.denominator = NA, visit.numerator = NA,
                     weight.eligible_cols = c(),
                     weight.lower = 0, weight.lag_condition = TRUE, weight.p99 = FALSE, weight.preexpansion = TRUE,
-                    weight.spline = FALSE, weight.spline.df = 4L, weight.upper = Inf, weighted = FALSE) {
+                    weight.spline = FALSE, weight.spline.df = 4L, weight.stabilized = TRUE, weight.upper = Inf, weighted = FALSE) {
   # Standardization =============================================================
   parallel <- as.logical(parallel)
   nthreads <- as.integer(nthreads)
@@ -151,6 +153,7 @@ SEQopts <- function(bootstrap = FALSE, bootstrap.nboot = 100, bootstrap.sample =
 
   weighted <- as.logical(weighted)
   weight.preexpansion <- as.logical(weight.preexpansion)
+  weight.stabilized <- as.logical(weight.stabilized)
   weight.spline <- as.logical(weight.spline)
   weight.spline.df <- as.integer(weight.spline.df)
   if (length(weight.spline.df) != 1L || is.na(weight.spline.df) || weight.spline.df < 1L)
@@ -210,6 +213,10 @@ SEQopts <- function(bootstrap = FALSE, bootstrap.nboot = 100, bootstrap.sample =
 
   if (selection.prob <= 0 || selection.prob > 1) stop("'selection.prob' must be in (0, 1]")
 
+  expand.batch_size <- as.numeric(expand.batch_size)
+  if (length(expand.batch_size) != 1L || (!is.na(expand.batch_size) && expand.batch_size < 1))
+    stop("'expand.batch_size' must be NA or a single number of IDs of at least 1")
+
   if (!is.infinite(weight.lower) && weight.lower < 0)
     stop("'weight.lower' must be non-negative: IPCW weights are ratios of probabilities and cannot be negative")
 
@@ -263,6 +270,7 @@ SEQopts <- function(bootstrap = FALSE, bootstrap.nboot = 100, bootstrap.sample =
       weight.upper = weight.upper,
       weight.p99 = weight.p99,
       weight.preexpansion = weight.preexpansion,
+      weight.stabilized = weight.stabilized,
       weight.spline = weight.spline,
       weight.spline.df = weight.spline.df,
       excused = excused,
@@ -293,6 +301,7 @@ SEQopts <- function(bootstrap = FALSE, bootstrap.nboot = 100, bootstrap.sample =
       plot.type = plot.type,
       subgroup = subgroup,
       data.return = data.return,
+      expand.batch_size = expand.batch_size,
       expand.only = as.logical(expand.only),
       selection.first_trial = selection.first_trial,
       cense.denominator = cense.denominator,
